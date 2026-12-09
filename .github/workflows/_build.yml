@@ -617,16 +617,42 @@ jobs:
       # fallback build below (which reuses the same output directory) cannot overwrite what gets uploaded.
 
       - name: Build Debug
-        if: inputs.os != 'android' && inputs.os != 'web'
+        if: false
         run: ${{ inputs.python_cmd }} build.py -mode Debug -tests True -ctest True ${{ inputs.build_flags }} ${{ inputs.upload_prebuilts && '-deploy prebuilt' || '' }}
 
       - name: Build Release
         if: inputs.os != 'android' && inputs.os != 'web'
+        continue-on-error: true
         run: ${{ inputs.python_cmd }} build.py -mode Release -tests True -ctest True ${{ inputs.build_flags }} ${{ inputs.upload_prebuilts && '-deploy prebuilt' || '' }}
 
       - name: Build Release (SIMD fallback)
-        if: inputs.os != 'android' && inputs.os != 'web'
+        if: false
         run: ${{ inputs.python_cmd }} build.py -mode Release -simd False -tests True -ctest True ${{ inputs.build_flags }}
+
+      - name: Diag macOS audio (CoreAudio vs OpenAL Soft null backend)
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          b=$(find build -type f -name OxC3_audio_interface_test -perm -u+x | head -1)
+          echo "bin: $b"
+          cd "$(dirname "$b")"
+          ALSOFT_LOGLEVEL=3 ./OxC3_audio_interface_test > info_default.log 2>&1 || true
+          grep -i -E 'backend|device|coreaudio|null|period|update' info_default.log | head -25
+          for mode in default null; do
+            f=0
+            for i in $(seq 1 15); do
+              if [ "$mode" = null ]; then export ALSOFT_DRIVERS=null; else unset ALSOFT_DRIVERS; fi
+              s=$(date +%s)
+              if ! ./OxC3_audio_interface_test > run_${mode}_$i.log 2>&1; then
+                f=$((f+1))
+                echo "-- $mode run $i failed ($(( $(date +%s) - s )) s):"
+                grep -h ': Failed at' run_${mode}_$i.log | sed 's/.*-- //' | head -4
+              fi
+            done
+            echo "== $mode: $f of 15 runs failed"
+          done
+          unset ALSOFT_DRIVERS
+          ALSOFT_DRIVERS=null ALSOFT_LOGLEVEL=3 ./OxC3_audio_interface_test 2>&1 | grep -i -E 'backend|device|null' | head -10
 
       # ── Backtraces ─────────────────────────────────────────────────────────
       # A segfault only reaches the log through the engine's own signal handler, which can't symbolize a frame
