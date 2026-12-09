@@ -633,6 +633,7 @@ jobs:
         if: runner.os == 'macOS'
         shell: bash
         run: |
+          set +e +o pipefail
           b=$(find build -type f -name OxC3_audio_interface_test -perm -u+x | head -1)
           echo "bin: $b"
           cd "$(dirname "$b")"
