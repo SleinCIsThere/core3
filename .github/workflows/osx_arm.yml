@@ -2,10 +2,58 @@ name: macOS ARM64 Vulkan static
 on: [push]
 
 jobs:
-  build:
+  diag1:
     uses: ./.github/workflows/_build.yml
     with:
-      name: macOS ARM64 Vulkan static
+      name: macOS ARM64 audio diag 1
+      runner: macos-15
+      os: macos
+      build_flags: '-o cliGraphics=False'
+      python_cmd: python
+      setup_python: true
+      python_version: '3.10'
+      # One per platform+arch: this is the Apple Silicon macOS job that gets a MoltenVK driver,
+      # so the graphics suite actually runs instead of skipping for want of an ICD.
+      vulkan_icd: true
+      hook_name: macOS-arm64-static
+    secrets:
+      WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
+  diag2:
+    uses: ./.github/workflows/_build.yml
+    with:
+      name: macOS ARM64 audio diag 2
+      runner: macos-15
+      os: macos
+      build_flags: '-o cliGraphics=False'
+      python_cmd: python
+      setup_python: true
+      python_version: '3.10'
+      # One per platform+arch: this is the Apple Silicon macOS job that gets a MoltenVK driver,
+      # so the graphics suite actually runs instead of skipping for want of an ICD.
+      vulkan_icd: true
+      hook_name: macOS-arm64-static
+    secrets:
+      WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
+  diag3:
+    uses: ./.github/workflows/_build.yml
+    with:
+      name: macOS ARM64 audio diag 3
+      runner: macos-15
+      os: macos
+      build_flags: '-o cliGraphics=False'
+      python_cmd: python
+      setup_python: true
+      python_version: '3.10'
+      # One per platform+arch: this is the Apple Silicon macOS job that gets a MoltenVK driver,
+      # so the graphics suite actually runs instead of skipping for want of an ICD.
+      vulkan_icd: true
+      hook_name: macOS-arm64-static
+    secrets:
+      WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
+  diag4:
+    uses: ./.github/workflows/_build.yml
+    with:
+      name: macOS ARM64 audio diag 4
       runner: macos-15
       os: macos
       build_flags: '-o cliGraphics=False'
