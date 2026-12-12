@@ -35,6 +35,7 @@ if(EnableTests AND OxC3TestExecutables)
 
 	file(GLOB testsC CONFIGURE_DEPENDS "test/*.c")
 	file(GLOB testsCpp CONFIGURE_DEPENDS "test/*.cpp")
+	set_source_files_properties(${testsCpp} PROPERTIES COMPILE_OPTIONS -fno-lto)
 	file(GLOB testsH CONFIGURE_DEPENDS "test/*.h")
 
 	add_executable(
