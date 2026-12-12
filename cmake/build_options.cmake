@@ -250,8 +250,8 @@ else()
 	endif()
 
 	if(useLTO)
-		list(APPEND OXC3_BUILD_COMPILE_OPTIONS "$<$<NOT:$<CONFIG:Debug>>:-flto=auto>")
-		list(APPEND OXC3_BUILD_LINK_OPTIONS "$<$<NOT:$<CONFIG:Debug>>:-flto=auto>")
+#		list(APPEND OXC3_BUILD_COMPILE_OPTIONS "$<$<NOT:$<CONFIG:Debug>>:-flto=auto>")
+#		list(APPEND OXC3_BUILD_LINK_OPTIONS "$<$<NOT:$<CONFIG:Debug>>:-flto=auto>")
 	endif()
 
 	# `{ 0 }` is the idiomatic zero-initializer, but -Wextra flags it when the C headers compile as C++ (oxc::c) where `{}` isn't valid C.
