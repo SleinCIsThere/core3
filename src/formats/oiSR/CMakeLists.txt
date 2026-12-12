@@ -46,6 +46,8 @@ if(EnableTests AND OxC3TestExecutables)
 	)
 
 	target_link_libraries(OxC3_formats_oiSR_test PUBLIC OxC3_types_container_test_util OxC3_formats_oiSR)
+	target_compile_options(OxC3_formats_oiSR_test PRIVATE -fno-lto)
+	target_link_options(OxC3_formats_oiSR_test PRIVATE -fno-lto)
 	set_target_properties(OxC3_formats_oiSR_test PROPERTIES FOLDER Oxsomi/test/formats)
 	target_include_directories(OxC3_formats_oiSR_test PUBLIC "../../../include")
 	add_test(NAME OxC3_formats_oiSR_test COMMAND OxC3_formats_oiSR_test)
