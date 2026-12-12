@@ -29,7 +29,7 @@
 #include "types/base/constants.h"
 #include "types/container/test/failing_stream.h"
 #include "types/base/string_read_helper.h"
-#include <stdio.h>
+#include "types/container/string.h"
 
 //A node with all "none" sentinels; caller overrides what it needs.
 static SRNode srNode(ESRNodeType type, U32 nameId, U32 parent) {
@@ -56,8 +56,17 @@ Bool srBuildMinimal(Test *t, SRFile *sr) {
 	SRNode root = srNode(ESRNodeType_Namespace, id, U32_MAX);
 	root.childCount = 1;
 	SRNode child = srNode(ESRNodeType_Struct, id, 0);
-	printf("DIAG minimal names=%llu id=%u root.nameId=%u child.nameId=%u\n",
-		(unsigned long long) sr->names.entryStrings.length, id, root.nameId, child.nameId);
+	{
+		CharString dbg = { 0 };
+
+		if(CharString_format(
+			t->alloc, &dbg, NULL, "DIAG minimal names=%u id=%u root.nameId=%u child.nameId=%u",
+			(U32) sr->names.entryStrings.length, id, root.nameId, child.nameId
+		))
+			Test_print(t, dbg.ptr);
+
+		CharString_free(&dbg, t->alloc);
+	}
 
 	return
 		ListSRNode_pushBack(&sr->nodes, root, t->alloc, &t->err) &&
@@ -489,13 +498,33 @@ void Test_SRFileStructuralRoundTrips(Test *t) {
 			}
 
 			SRFile_finalize(&sr, t->alloc, &t->err);
-			printf("DIAG largeN names=%llu id=%u n0=%u n1=%u nodes=%llu hash=%llx\n",
-				(unsigned long long) sr.names.entryStrings.length, id, sr.nodes.ptr[0].nameId, sr.nodes.ptr[1].nameId,
-				(unsigned long long) sr.nodes.length, (unsigned long long) sr.hash);
+			{
+				CharString dbg = { 0 };
+
+				if(CharString_format(
+					t->alloc, &dbg, NULL, "DIAG largeN names=%u id=%u n0=%u n1=%u nodes=%u hash=%08x%08x",
+					(U32) sr.names.entryStrings.length, id, sr.nodes.ptr[0].nameId, sr.nodes.ptr[1].nameId,
+					(U32) sr.nodes.length,
+					(U32) (sr.hash >> 32), (U32) sr.hash
+				))
+					Test_print(t, dbg.ptr);
+
+				CharString_free(&dbg, t->alloc);
+			}
 
 			Bool ok = srRoundTrip(t, &sr, &type, &s, &result);
-			printf("DIAG largeN read ok=%d names=%llu nodes=%llu\n", (int) ok,
-				(unsigned long long) result.names.entryStrings.length, (unsigned long long) result.nodes.length);
+			{
+				CharString dbg = { 0 };
+
+				if(CharString_format(
+					t->alloc, &dbg, NULL, "DIAG largeN read ok=%d names=%u nodes=%u n0=%u",
+					(int) ok, (U32) result.names.entryStrings.length, (U32) result.nodes.length,
+					result.nodes.length ? result.nodes.ptr[0].nameId : 0
+				))
+					Test_print(t, dbg.ptr);
+
+				CharString_free(&dbg, t->alloc);
+			}
 			Test_assert(t, "large-N file round-trips", ok);
 			Test_assert(t, "large-N node count", ok && result.nodes.length == N);
 			Test_assert(t, "interpolation field survives",
