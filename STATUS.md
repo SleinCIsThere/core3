@@ -64,6 +64,7 @@ and compare triangles rather than vertices, since a read renumbers vertices into
 | Sandboxed file IO + FileStream | ✅ | ✅ | ✅ | ✅ (assets read-only via AAsset) | 🟡 read-only, NODERAWFS |
 | Virtual FS (embedded oiCA) | ✅ | ✅ | ✅ | ✅ (apk `section_*` workaround) | ✅ (packaged oiCA) |
 | Window + monitors | ✅ | 🟡 Wayland only (no X11) | ❌ yet | ✅ | 🟡 canvas per window, CPU blit only |
+| Cursor shapes | ✅ | ✅ | ❌ yet | ❌ no pointer | ✅ |
 | Keyboard/mouse (multi-device) | ✅ | ✅ | ❌ yet | 🟡 touch story undocumented | ❌ yet |
 | Dynamic libraries | ✅ | ✅ | ✅ | ✅ | ❌ needs MAIN_MODULE |
 | Extension registry | ✅ (plinttst Extension) | ✅ (plinttst Extension) | 🟡 generic sources, not run yet | 🟡 loadSystem path, not run yet | 🟡 static registry only (no dynamic loading) |
