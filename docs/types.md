@@ -152,6 +152,8 @@ buffers and an acceleration structure never needs to know which format the bytes
 `MeshFlat_compareDerived` runs the derive passes over copies of the mesh's streams and reports where the results
 a caller holds differ, per vertex and per triangle.
 
+Passes over a finished flat mesh: vertex cache order, vertex fetch order and a cache miss simulation.
+
 ## types/test
 
 The test framework every suite uses: modules, named asserts, a summary with counts, and one entry point that runs

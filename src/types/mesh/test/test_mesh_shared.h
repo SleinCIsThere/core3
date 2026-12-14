@@ -61,6 +61,10 @@ void DeriveMesh_create(DeriveMesh *m);
 Bool DeriveMesh_flat(Test *t, DeriveMesh *m, MeshFlat *flat);
 void Test_meshDeriveCompare(Test *t);       //Defined in the C++ TU test_mesh_derive.cpp
 
+//The passes that reorder a finished mesh: the vertex cache order, the fetch renumbering, and the cache simulation.
+
+void Test_meshCacheOrder(Test *t);
+
 #ifdef __cplusplus
 	}
 #endif
