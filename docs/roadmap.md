@@ -110,6 +110,10 @@ Roughly ordered by how often the gap bites.
   gap is a second parser plus a list of named material records the indices point into, which is also what
   makes keeping the names worth anything. Textures can lag behind the scalars. The scalars alone are the
   difference between a consumer inventing a material and the file stating one.
+- **Per-type descriptor accounting on table create:** Vulkan's pool enforces per descriptor type at
+  allocation while D3D12's CBV/SRV/UAV heap is flat, so a type-mismatched reservedDescriptors "works" on
+  D3D12 and fails on Vulkan at table create. Generic per-type tracking would make both refuse identically
+  at record time.
 - **A reader does not sort triangles into material runs.** A mesh with several materials therefore cannot go
   straight into a BLAS. One geometry per run is what `GeometryIndex()` resolves against, and a BLAS now takes
   a list of geometries each carrying its own flags, so the consuming half is in place. The producing half is

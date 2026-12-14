@@ -40,6 +40,10 @@ In a tree, `JsonDoc_member` finds a member by name, `JsonDoc_raw` returns a valu
 a string that `JsonWriter_hex` wrote. Nesting is limited to 64 levels, the caller caps the value count, strings
 must be valid UTF-8, and a member name may not repeat. Of the read options, `zeroBytes` allows `\u0000` and
 `anyNumber` reads a number no `F64` holds as 0.
+An OBJ tags its triangles with a material and can name the library it lives in. `Obj_readEx` hands back the
+material names in triangle-word order and the `mtllib` names, refused when they escape the directory, are
+absolute or carry control bytes and never opened here. `Mtl_read` reads a `.mtl` into named records of scalar
+parameters and `map_*` texture reference names, and `Mtl_resolveIndices` maps an OBJ's names onto those records.
 
 ## OxC3's own formats
 

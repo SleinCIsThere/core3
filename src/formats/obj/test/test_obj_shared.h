@@ -47,3 +47,8 @@ void Test_objWriteGeometryOnly(Test *t);
 void Test_objWriteLocale(Test *t);
 void Test_objWriteNonFinite(Test *t);
 void Test_objMutation(Test *t);  //Defined in the C++ TU test_obj_mutation.cpp
+
+//The .mtl reader and the material name plumbing around it, defined in the C++ TU test_mtl_read.cpp.
+void Test_mtlRead(Test *t);
+void Test_mtlResolve(Test *t);
+void Test_objReadEx(Test *t);
