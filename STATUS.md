@@ -70,6 +70,7 @@ and compare triangles rather than vertices, since a read renumbers vertices into
 | Keyboard/mouse (multi-device) | ✅ | ✅ | ❌ yet | 🟡 touch story undocumented | ❌ yet |
 | Dynamic libraries | ✅ | ✅ | ✅ | ✅ | ❌ needs MAIN_MODULE |
 | Extension registry | ✅ (plinttst Extension) | ✅ (plinttst Extension) | 🟡 generic sources, not run yet | 🟡 loadSystem path, not run yet | 🟡 static registry only (no dynamic loading) |
+| Network (TCP, UDP, poll) | ❌ stub, winsock pending | ✅ | 🟡 unix sources, not run yet | 🟡 unix sources, not run yet | ❌ yet |
 | SIMD | ✅ SSE | ✅ SSE | ✅ SSE/NEON | ✅ NEON | 🟡 SIMD_WASM for vector math, crypto scalar |
 | Hardware crypto | ✅ AES-NI/SHA | ✅ AES-NI/SHA | ✅ | ✅ | 🟡 routed to host, needs a Worker + COOP/COEP |
 

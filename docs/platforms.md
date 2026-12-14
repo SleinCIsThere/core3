@@ -1,8 +1,8 @@
 # OxC3 platforms (id: 0x1C32)
 
 OxC3 platforms is what differs per operating system: the program's entry point, memory, files, the environment,
-windows, input, monitors, dynamic libraries and child processes. Everything above it (formats, graphics, the tools)
-is written once against this layer.
+windows, input, monitors, dynamic libraries, child processes and network sockets. Everything above it (formats,
+graphics, the tools) is written once against this layer.
 
 This page is a map, not a reference: the API is the headers under `include/platforms/` (C++ wrappers in `file.hpp`,
 `window.hpp` and `platform.hpp`). Which of these each platform supports is kept in one place, the
@@ -133,6 +133,11 @@ directories on linux, and LoadLibraryA's search order, the app's DLL directories
 `PATH`, on windows. Any writable folder on those paths, or the working directory, can therefore supply a library.
 Loading a library runs the native code it carries, so load modules only from places you trust and only when you
 trust them.
+
+## Network
+
+TCP, UDP and the poll loop are non-blocking on every socket, with a WouldBlock error as the retry signal.
+[docs/network.md](network.md) describes the contract; `include/platforms/network.h` is the API.
 
 ## Extended functions
 
