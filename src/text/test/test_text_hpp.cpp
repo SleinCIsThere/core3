@@ -21,12 +21,11 @@
 //text/test/test_text_hpp.cpp
 
 //Runs the text/*.hpp wrappers end to end: Font over the synthetic test font, Path + render of a
-// square, and a move that leaves ownership with exactly one Font.
+// square, the Atlas cycle, and a move that leaves ownership with exactly one Font.
 
+#include "text/atlas.hpp"
 #include "text/raster.hpp"
 #include "text/truetype.hpp"
-
-#include "types/container/buffer.hpp"
 
 #include <utility>
 
@@ -97,5 +96,35 @@ extern "C" void Test_textHpp(Test *t) {
 		if(Test_assert(t, "render", oxc::text::render(path, 16, 16, cov.ptrNonConst, t->alloc, NULL)))
 			Test_assert(t, "inside", cov.ptrNonConst[(16 - 4) * 16 + 4] == 255);
 		Buffer_free(&cov, t->alloc);
+	}
+
+	//Atlas cycle: alloc a slot, write coverage, cache and find the placement, reset.
+
+	oxc::text::Atlas atlas;
+
+	if(!Test_assert(t, "atlasInit", atlas.init(64, 2, 2, t->alloc, NULL)))
+		return;
+
+	U32 page = 0;
+	oxc::text::Rect rect = {};
+
+	if(Test_assert(t, "atlasAlloc", atlas.alloc(10, 10, &page, &rect, NULL))) {
+
+		static const U8 pixels[10 * 10] = { 7 };
+
+		if(Test_assert(t, "atlasWrite", atlas.write(page, &rect, pixels, 10, 10, 10, NULL))) {
+
+			const U64 key = oxc::text::Atlas::key(1, 2, 3);
+			oxc::text::Entry found = {};
+
+			Test_assert(t, "missBeforePut", !atlas.find(key, &found));
+			Test_assert(t, "put", atlas.put(key, page, &rect, NULL));
+
+			if(Test_assert(t, "hitAfterPut", atlas.find(key, &found)))
+				Test_assert(t, "foundRect", found.rect.x == rect.x && found.rect.w == rect.w);
+
+			atlas.reset();
+			Test_assert(t, "missAfterReset", !atlas.find(key, &found));
+		}
 	}
 }
