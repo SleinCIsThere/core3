@@ -582,6 +582,7 @@ static void Test_graphicsDeviceSingle(c::Test *t, c::GraphicsInstanceRef *instRe
 	c::Test_graphicsBindfulPushClass(t, deviceRef);
 	c::Test_graphicsGpuExecute(t, deviceRef);
 	c::Test_graphicsReplay(t, deviceRef);
+	c::Test_graphicsFillBuffer(t, deviceRef);
 	c::Test_graphicsBufferStream(t, deviceRef);
 	c::Test_graphicsAccelerationStructures(t, deviceRef);
 
