@@ -188,7 +188,9 @@ namespace {
 				EDeviceBufferUsage_None, EGraphicsResourceFlag_ShaderWriteBindless, "Wait frame stall output",
 				(U64) stallGroups * 64 * sizeof(U32), big, nullptr, e_rr
 			)) ||
-			!Test_assert(t, "createStallList", dev.createCommandList(4 * KIBI, 64, 16, list, true, e_rr))
+			!Test_assert(t, "createStallList", dev.createCommandList(
+				4 * KIBI, 64, 16, list, ECommandListFlags_AllowResize, e_rr
+			))
 		)
 			return false;
 
@@ -440,7 +442,9 @@ extern "C" void Test_graphicsWaitFrame(Test *t, GraphicsDeviceRef *deviceRef) {
 				(EGraphicsResourceFlag) (EGraphicsResourceFlag_ShaderWriteBindless | EGraphicsResourceFlag_CPUBacked),
 				"Wait frame output", 64 * sizeof(U32), outputs[i], nullptr, e_rr
 			)) ||
-			!Test_assert(t, "createList", dev.createCommandList(4 * KIBI, 64, 16, lists[i], true, e_rr))
+			!Test_assert(t, "createList", dev.createCommandList(
+				4 * KIBI, 64, 16, lists[i], ECommandListFlags_AllowResize, e_rr
+			))
 		)
 			return;
 
@@ -895,7 +899,9 @@ extern "C" void Test_graphicsWaitFrame(Test *t, GraphicsDeviceRef *deviceRef) {
 			(EGraphicsResourceFlag) (EGraphicsResourceFlag_ShaderWriteBindless | EGraphicsResourceFlag_CPUBacked),
 			"Wait frame flushed output", (U64) words * sizeof(U32), big, nullptr, e_rr
 		)) ||
-		!Test_assert(t, "createFlushedList", dev.createCommandList(4 * KIBI, 64, 16, bigList, true, e_rr)) ||
+		!Test_assert(t, "createFlushedList", dev.createCommandList(
+			4 * KIBI, 64, 16, bigList, ECommandListFlags_AllowResize, e_rr
+		)) ||
 		!recordWrite(t, bigList, pipelineWrite, big, flushBase, 64, groups, false, e_rr)
 	)
 		return;

@@ -364,7 +364,7 @@ extern "C" void Test_graphicsVideoFrame(Test *t, GraphicsDeviceRef *deviceRef) {
 	)))
 		return;
 
-	if(!Test_assert(t, "listCreate", dev.createCommandList(4 * KIBI, 32, 16, commandList, true, e_rr)))
+	if(!Test_assert(t, "listCreate", dev.createCommandList(4 * KIBI, 32, 16, commandList, ECommandListFlags_AllowResize, e_rr)))
 		return;
 
 	Bool targetsOk = true;
