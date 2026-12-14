@@ -46,10 +46,11 @@ void Test_SRReadReasons(Test *t);                   //one row per SRFile_read er
 Bool srBuildMinimal(Test *t, SRFile *sr);
 Bool srBuildSample(Test *t, SRFile *sr);
 
-#ifdef __cplusplus
-}
-#endif
 //Defined in the C++ TU test_oiSR_names_find.cpp (extern "C").
 void Test_ESRNameTables(Test *t);                   //4 D3D/HLSL-mirror enums: row per value, distinct, "Invalid" fallback
 //Defined in the C++ TU test_oiSR_names_find.cpp (extern "C").
 void Test_SRFileFindNodeByName(Test *t);            //hit/absent/type filter/case/prefix/empty-null/anonymous/0-node/NULL-file
+
+#ifdef __cplusplus
+}
+#endif
