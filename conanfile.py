@@ -527,8 +527,8 @@ class oxc3(ConanFile):
 				self.cpp_info.defines.append("SHADER_COMPILER_OFFLINE_ISA")
 
 		self.cpp_info.libs += [
-			"OxC3_audio", "OxC3_formats_bmp", "OxC3_formats_oiBC", "OxC3_formats_hdr",
-			"OxC3_formats_obj", "OxC3_formats_ply", "OxC3_types_mesh"
+			"OxC3_audio", "OxC3_formats_bmp", "OxC3_formats_oiBC", "OxC3_formats_hdr", "OxC3_formats_jpeg",
+			"OxC3_formats_obj", "OxC3_formats_ply", "OxC3_formats_store", "OxC3_types_mesh"
 		]
 
 		# Headless: no graphics module on the web target (no WebGPU backend yet)
@@ -546,8 +546,8 @@ class oxc3(ConanFile):
 
 		self.cpp_info.libs += [
 			"OxC3_formats_oiSP", "OxC3_formats_oiSH", "OxC3_formats_oiSB", "OxC3_formats_oiPL", "OxC3_formats_oiSR",
-			"OxC3_formats_flac", "OxC3_formats_tags", "OxC3_formats_decode", "OxC3_formats_wav", "OxC3_formats_inflate", "OxC3_formats_png", "OxC3_platforms", "OxC3_formats_dds", "OxC3_formats_oiCA",
-			"OxC3_formats_oiDL",
+			"OxC3_formats_flac", "OxC3_formats_tags", "OxC3_formats_decode", "OxC3_formats_wav", "OxC3_formats_png",
+			"OxC3_formats_inflate", "OxC3_platforms", "OxC3_formats_dds", "OxC3_formats_oiCA", "OxC3_formats_oiDL",
 			"OxC3_formats_oiXX", "OxC3_formats_json", "OxC3_types_container_test_util", "OxC3_types_test",
 			"OxC3_types_container", "OxC3_types_math", "OxC3_types_base"
 		]
