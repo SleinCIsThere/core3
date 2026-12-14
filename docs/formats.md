@@ -39,7 +39,11 @@ It requires JSON first and accepts an optional BIN second. It skips unknown chun
 Both returned views include padding and borrow the input bytes. Keep the file alive while reading them.
 Parse the JSON separately with `JsonDoc_read`. A valid container alone says nothing about the document inside.
 
-`Gltf_readAccessor` takes the document and resolved buffers in file order. It checks a dense accessor's component
+`Gltf_readBufferView` takes the document and resolved buffers in file order. It borrows the entire declared view,
+excluding any surrounding padding. For an embedded image, pass its view to the decoder for the declared media type.
+A nonzero byte stride denotes interleaved data and is invalid for images.
+
+`Gltf_readAccessor` uses the same range checks. It checks a dense accessor's component
 type, dimensions, alignment, stride and byte range against the buffer view and the declared and supplied lengths.
 The result borrows the bytes through the last component, including any gaps between elements or matrix columns.
 The caller checks the intended use, such as vertex or index data. Sparse accessors require separate expansion.

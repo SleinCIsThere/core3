@@ -187,6 +187,77 @@ static void checkRanges(Test *t) {
 	JsonDoc_free(&doc, t->alloc);
 }
 
+static void checkViews(Test *t) {
+
+	Test_setModule(t, "glTF buffer views");
+
+	const auto text = oxc::StringView(
+		R"({"buffers":[{"byteLength":12},{"byteLength":9}],"bufferViews":[)"
+			R"({"buffer":1,"byteOffset":3,"byteLength":6},)"
+			R"({"buffer":1,"byteLength":8,"byteStride":4},)"
+			R"(false,{"buffer":2,"byteLength":4},{"buffer":0,"byteLength":4},)"
+			R"({"buffer":1,"byteOffset":3,"byteLength":7},{"buffer":1,"byteLength":8,"byteStride":0},)"
+			R"({"buffer":1,"byteLength":8,"byteStride":6},{"buffer":1,"byteLength":8,"byteStride":256})"
+		R"(]})"
+	);
+
+	JsonDoc doc{};
+	JsonReadOptions options{};
+
+	if(!Test_assert(t, "document", JsonDoc_read(text.handle(), &options, 64, t->alloc, &doc, &t->err)))
+		return;
+
+	const U8 data[12]{};
+	const auto file = Buffer_createRefConst(data, sizeof(data));
+	const Buffer buffers[] = { Buffer_createRefConst(data, 8), file };
+	GltfBufferView view{};
+	Test_assert(t, "image bytes exclude padding", Gltf_readBufferView(&doc, 0, buffers, 2, &view, nullptr) &&
+		view.bytes.ptr == data + 3 && Buffer_length(view.bytes) == 6 && view.byteOffset == 3 && !view.byteStride
+	);
+
+	Test_assert(t, "strided view", Gltf_readBufferView(&doc, 1, buffers, 2, &view, &t->err) &&
+		view.bytes.ptr == data && Buffer_length(view.bytes) == 8 && !view.byteOffset && view.byteStride == 4
+	);
+
+	Error err{};
+	Test_assert(t, "null document", !Gltf_readBufferView(nullptr, 0, buffers, 2, &view, &err) &&
+		err.genericError == EGenericError_NullPointer && !err.paramId && !err.errorSubId
+	);
+
+	Test_assert(t, "null buffers", !Gltf_readBufferView(&doc, 0, nullptr, 2, &view, &err) &&
+		err.genericError == EGenericError_NullPointer && err.paramId == 2 && !err.errorSubId
+	);
+
+	Test_assert(t, "null output", !Gltf_readBufferView(&doc, 0, buffers, 2, nullptr, &err) &&
+		err.genericError == EGenericError_NullPointer && err.paramId == 4 && !err.errorSubId
+	);
+
+	struct Row {
+		const C8 *name;
+		U32 index, buffers, param, subId;
+	};
+
+	const Row cases[] = {
+		{ "missing view", 9, 2, 1, 0 },
+		{ "non-object view", 2, 2, 0, 3 },
+		{ "undeclared buffer", 3, 2, 0, 4 },
+		{ "missing buffer", 0, 1, 2, 5 },
+		{ "short buffer", 4, 2, 0, 6 },
+		{ "view enters padding", 5, 2, 0, 7 },
+		{ "zero stride", 6, 2, 0, 15 },
+		{ "unaligned stride", 7, 2, 0, 17 },
+		{ "excessive stride", 8, 2, 0, 16 }
+	};
+
+	for(const Row &row : cases)
+		Test_assert(t, row.name, !Gltf_readBufferView(&doc, row.index, buffers, row.buffers, &view, &err) &&
+			err.genericError == EGenericError_InvalidParameter && err.paramId == row.param && err.errorSubId == row.subId &&
+			view.bytes.ptr == data && view.byteStride == 4
+		);
+
+	JsonDoc_free(&doc, t->alloc);
+}
+
 OXC3_TEST_MAIN(formats_gltf) {
 
 	const Allocator alloc = BasicAllocator_instance;
@@ -239,6 +310,7 @@ OXC3_TEST_MAIN(formats_gltf) {
 	checkMalformed(&t);
 	checkAccessors(&t);
 	checkRanges(&t);
+	checkViews(&t);
 
 	BasicAllocator_checkLeakedMem(&t);
 	return Test_end(&t);

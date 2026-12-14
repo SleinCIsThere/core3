@@ -79,6 +79,92 @@ static Bool Gltf_shape(const JsonValue *type, GltfAccessor *out) {
 	return false;
 }
 
+static Bool Gltf_resolveView(
+	const JsonDoc *doc,
+	const JsonValue *view,
+	const Buffer *buffers,
+	U32 bufferCount,
+	GltfBufferView *out,
+	Error *e_rr
+) {
+
+	Bool s_uccess = true;
+
+	if(!view || view->type != EJsonType_Object)
+		retError(clean, Error_invalidParameter(0, 3, "Gltf_resolveView()::doc needs a buffer view"));
+
+	const U32 source = Gltf_number(JsonDoc_member(doc, view, "buffer"), U32_MAX);
+	const JsonValue *file = Gltf_item(doc, "buffers", source);
+
+	if(!file || file->type != EJsonType_Object)
+		retError(clean, Error_invalidParameter(0, 4, "Gltf_resolveView()::doc needs a buffer declaration"));
+
+	if(source >= bufferCount || !buffers[source].ptr)
+		retError(clean, Error_invalidParameter(2, 5, "Gltf_resolveView()::buffers is missing the selected buffer"));
+
+	const U32 length = Gltf_number(JsonDoc_member(doc, file, "byteLength"), U32_MAX);
+	const U32 base = Gltf_number(JsonDoc_member(doc, view, "byteOffset"), 0);
+	const U32 size = Gltf_number(JsonDoc_member(doc, view, "byteLength"), U32_MAX);
+
+	if(length == U32_MAX || length > Buffer_length(buffers[source]))
+		retError(clean, Error_invalidParameter(0, 6, "Gltf_resolveView()::doc has an invalid buffer length"));
+
+	if(!size || base > length || length - base < size)
+		retError(clean, Error_invalidParameter(0, 7, "Gltf_resolveView()::doc has an invalid buffer view"));
+
+	const JsonValue *stride = JsonDoc_member(doc, view, "byteStride");
+	const U32 step = Gltf_number(stride, 0);
+
+	if(stride && !step)
+		retError(clean, Error_invalidParameter(0, 15, "Gltf_resolveView()::doc has a zero stride"));
+
+	if(step > 252)
+		retError(clean, Error_invalidParameter(0, 16, "Gltf_resolveView()::doc has an invalid stride"));
+
+	if(step % 4)
+		retError(clean, Error_invalidParameter(0, 17, "Gltf_resolveView()::doc has an unaligned stride"));
+
+	*out = (GltfBufferView) {
+		.bytes = Buffer_createRefConst(buffers[source].ptr + base, size),
+		.byteOffset = base,
+		.byteStride = step
+	};
+
+clean:
+	return s_uccess;
+}
+
+Bool Gltf_readBufferView(
+	const JsonDoc *doc,
+	U32 index,
+	const Buffer *buffers,
+	U32 bufferCount,
+	GltfBufferView *out,
+	Error *e_rr
+) {
+
+	Bool s_uccess = true;
+
+	if(!doc)
+		retError(clean, Error_nullPointer(0, "Gltf_readBufferView()::doc is required"));
+
+	if(!buffers)
+		retError(clean, Error_nullPointer(2, "Gltf_readBufferView()::buffers is required"));
+
+	if(!out)
+		retError(clean, Error_nullPointer(4, "Gltf_readBufferView()::out is required"));
+
+	const JsonValue *view = Gltf_item(doc, "bufferViews", index);
+
+	if(!view)
+		retError(clean, Error_invalidParameter(1, 0, "Gltf_readBufferView()::index is outside the view array"));
+
+	gotoIfError3(clean, Gltf_resolveView(doc, view, buffers, bufferCount, out, e_rr));
+
+clean:
+	return s_uccess;
+}
+
 Bool Gltf_readAccessor(
 	const JsonDoc *doc,
 	U32 index,
@@ -112,29 +198,9 @@ Bool Gltf_readAccessor(
 		retError(clean, Error_invalidParameter(0, 2, "Gltf_readAccessor()::doc has a sparse accessor"));
 
 	result.bufferView = Gltf_number(JsonDoc_member(doc, a, "bufferView"), U32_MAX);
-	const JsonValue *view = Gltf_item(doc, "bufferViews", result.bufferView);
-
-	if(!view || view->type != EJsonType_Object)
-		retError(clean, Error_invalidParameter(0, 3, "Gltf_readAccessor()::doc needs a buffer view"));
-
-	const U32 source = Gltf_number(JsonDoc_member(doc, view, "buffer"), U32_MAX);
-	const JsonValue *file = Gltf_item(doc, "buffers", source);
-
-	if(!file || file->type != EJsonType_Object)
-		retError(clean, Error_invalidParameter(0, 4, "Gltf_readAccessor()::doc needs a buffer declaration"));
-
-	if(source >= bufferCount || !buffers[source].ptr)
-		retError(clean, Error_invalidParameter(2, 5, "Gltf_readAccessor()::buffers is missing the selected buffer"));
-
-	const U32 length = Gltf_number(JsonDoc_member(doc, file, "byteLength"), U32_MAX);
-	const U32 base = Gltf_number(JsonDoc_member(doc, view, "byteOffset"), 0);
-	const U32 size = Gltf_number(JsonDoc_member(doc, view, "byteLength"), U32_MAX);
-
-	if(length == U32_MAX || length > Buffer_length(buffers[source]))
-		retError(clean, Error_invalidParameter(0, 6, "Gltf_readAccessor()::doc has an invalid buffer length"));
-
-	if(!size || base > length || length - base < size)
-		retError(clean, Error_invalidParameter(0, 7, "Gltf_readAccessor()::doc has an invalid buffer view"));
+	const JsonValue *item = Gltf_item(doc, "bufferViews", result.bufferView);
+	GltfBufferView view = (GltfBufferView) { 0 };
+	gotoIfError3(clean, Gltf_resolveView(doc, item, buffers, bufferCount, &view, e_rr));
 
 	const U32 component = Gltf_number(JsonDoc_member(doc, a, "componentType"), U32_MAX);
 	const U32 unit = Gltf_componentSize(component);
@@ -162,16 +228,16 @@ Bool Gltf_readAccessor(
 	const U32 align = result.columns > 1 ? 4 : unit;
 	const U32 pitch = result.columns > 1 ? (column + 3) & ~3u : column;
 	const U32 offset = Gltf_number(JsonDoc_member(doc, a, "byteOffset"), 0);
-	const JsonValue *stride = JsonDoc_member(doc, view, "byteStride");
+	const U64 size = Buffer_length(view.bytes);
 	result.byteOffset = offset;
 	result.columnStride = (U8) pitch;
-	result.hasStride = stride != NULL;
-	result.stride = Gltf_number(stride, pitch * result.columns);
+	result.hasStride = view.byteStride != 0;
+	result.stride = result.hasStride ? view.byteStride : pitch * result.columns;
 
-	if(base % align || offset % align)
+	if(view.byteOffset % align || offset % align)
 		retError(clean, Error_invalidParameter(0, 12, "Gltf_readAccessor()::doc has a misaligned offset"));
 
-	if(stride && (result.stride % 4 || result.stride < pitch * result.columns || result.stride > 252))
+	if(result.stride < pitch * result.columns)
 		retError(clean, Error_invalidParameter(0, 13, "Gltf_readAccessor()::doc has an invalid stride"));
 
 	const U64 span = (U64) (result.count - 1) * result.stride + (result.columns - 1) * pitch + column;
@@ -179,7 +245,7 @@ Bool Gltf_readAccessor(
 	if(offset > size || size - offset < span)
 		retError(clean, Error_invalidParameter(0, 14, "Gltf_readAccessor()::doc has an accessor outside its view"));
 
-	result.bytes = Buffer_createRefConst(buffers[source].ptr + base + offset, span);
+	result.bytes = Buffer_createRefConst(view.bytes.ptr + offset, span);
 	*out = result;
 
 clean:

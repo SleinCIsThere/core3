@@ -49,6 +49,25 @@ typedef struct GltfChunks {
 //On failure the output is unchanged.
 Bool Gltf_readGlb(Buffer file, GltfChunks *out, Error *e_rr);
 
+//A buffer view borrows its complete byte range. byteOffset has already been applied.
+//byteStride is zero when the document omits it.
+typedef struct GltfBufferView {
+	Buffer bytes;
+	U32 byteOffset;
+	U32 byteStride;
+} GltfBufferView;
+
+//Resolve a view independently of any accessor, for example to read an embedded image.
+//Supply buffers in document order. Only the selected buffer needs to be present.
+Bool Gltf_readBufferView(
+	const JsonDoc *doc,
+	U32 index,
+	const Buffer *buffers,
+	U32 bufferCount,
+	GltfBufferView *out,
+	Error *e_rr
+);
+
 typedef enum EGltfComponent {
 	EGltfComponent_I8  = 5120,
 	EGltfComponent_U8  = 5121,
