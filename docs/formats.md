@@ -26,10 +26,23 @@ the [Formats table in STATUS.md](../STATUS.md#formats).
 | Images | BMP, DDS, HDR | BMP for 8-bit BGRA dumps; DDS for GPU ready textures in the modern DXGI formats, block compressed BC4 to BC7 included; HDR (Radiance RGBE) for environment captures in linear radiance |
 | Meshes | OBJ, PLY | Both read into and write out of the flat mesh form in `types/mesh`: a position, a packed normal and a uv per vertex, and a triangle list. PLY is ASCII or binary in either byte order. A binary PLY with a fixed stride vertex element can also be read on a `JobQueue` (`Ply_readParallel`), splitting the vertex and face records into chunks that decode in parallel and merge into the same bytes `Ply_read` would have produced; ascii, `ComputeNormals`, `QuantizePositions` and a few header shapes a BLAS source rarely has stay on the single pass |
 | Audio | WAV | Wave audio, its chunks found by walking the file through a stream rather than loading it whole |
+| Container | GLB 2.0 | Borrow the JSON and optional binary chunks of a binary glTF file |
 | Data | JSON | RFC 8259: a pull reader over a text, a tree in one allocation, and a writer into a `CharString` |
 
 A mesh file may carry more per vertex properties than the flat form holds. Those are parsed past and dropped, so
 reading and writing a file back gives its geometry, not the file.
+
+### Binary glTF
+
+`Gltf_readGlb` checks the [GLB 2.0 container](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#glb-file-format-specification).
+It requires JSON first and accepts an optional BIN second. It skips unknown chunks after checking their lengths.
+Both returned views include padding and borrow the input bytes. Keep the file alive while reading them.
+Parse the JSON separately with `JsonDoc_read`. A valid container alone says nothing about the document inside.
+
+`Gltf_readAccessor` takes the document and resolved buffers in file order. It checks a dense accessor's component
+type, dimensions, alignment, stride and byte range against the buffer view and the declared and supplied lengths.
+The result borrows the bytes through the last component, including any gaps between elements or matrix columns.
+The caller checks the intended use, such as vertex or index data. Sparse accessors require separate expansion.
 
 ### JSON
 
