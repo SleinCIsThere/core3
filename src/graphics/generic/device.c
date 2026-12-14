@@ -1635,6 +1635,8 @@ Bool GraphicsDeviceRef_checkShaderFeatures(
 
 	if(extensions & ESHExtension_WriteMSTexture)            features |= EGraphicsFeatures_WriteMSTexture;
 
+	if(extensions & ESHExtension_CoopMat)                   features |= EGraphicsFeatures_CoopMat;
+
 	if(extensions & ESHExtension_Bindless)                  features |= EGraphicsFeatures_Bindless;
 	if(extensions & ESHExtension_DescriptorHeap)            features2 |= EGraphicsFeatures2_DescriptorHeap;
 
@@ -1712,8 +1714,10 @@ Bool GraphicsDeviceRef_checkShaderFeatures(
 			"ExperimentTier2) that the device's driver doesn't claim"
 		));
 
+	//The features refusal carries subId 1 of its own, the other invalid-state refusals of this check keep subId 0
+
 	if(!isUnsafe && (device->info.capabilities.flags.features & features) != features)
-		retError(clean, Error_invalidState(0, "GraphicsDeviceRef_checkShaderFeatures() one of the features is missing"));
+		retError(clean, Error_invalidState(1, "GraphicsDeviceRef_checkShaderFeatures() one of the features is missing"));
 
 	if(!isUnsafe && (device->info.capabilities.flags.features2 & features2) != features2)
 		retError(clean, Error_invalidState(0, "GraphicsDeviceRef_checkShaderFeatures() one of the features2 is missing"));
