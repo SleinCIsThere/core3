@@ -60,6 +60,7 @@ void Test_hpp(Test *test);          //Defined in the C++ TU test_types_container
 void Test_hppWrappers(Test *test);  //Defined in the C++ TU test_types_container_hpp_wrappers.cpp
 void Test_bigInt(Test *test);
 void Test_bigIntDec(Test *test);    //Defined in the C++ TU test_types_container_big_int.cpp
+void Test_bigIntDivMod(Test *test); //Defined in the C++ TU test_types_container_big_int_div.cpp
 void Test_u128(Test *test);
 void Test_u128Mul128(Test *test);   //Defined in the C++ TU test_types_container_u128.cpp
 void Test_u128DivMod(Test *test);   //Defined in the C++ TU test_types_container_u128.cpp
