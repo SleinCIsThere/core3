@@ -72,7 +72,9 @@ namespace {
 		if(!Test_assert(t, "refusalBuffer", ok))
 			return false;
 
-		if(!Test_assert(t, "refusalList", dev.createCommandList(4 * KIBI, 16, 16, list, true, &t->err)))
+		if(!Test_assert(t, "refusalList", dev.createCommandList(
+			4 * KIBI, 16, 16, list, ECommandListFlags_AllowResize, &t->err
+		)))
 			return false;
 
 		Test_assert(t, "refusalBegin", list.begin(true, &t->err));
@@ -117,7 +119,7 @@ namespace {
 		)))
 			return false;
 
-		if(!Test_assert(t, "fillList", dev.createCommandList(4 * KIBI, 16, 16, list, true, &t->err)))
+		if(!Test_assert(t, "fillList", dev.createCommandList(4 * KIBI, 16, 16, list, ECommandListFlags_AllowResize, &t->err)))
 			return false;
 
 		Test_assert(t, "fillBegin", list.begin(true, &t->err));
