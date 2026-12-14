@@ -254,7 +254,9 @@ extern "C" void Test_graphicsCoopMat(Test *t, GraphicsDeviceRef *deviceRef) {
 			file.list, "main", "CoopMat pipeline", pipeline, ShaderVariant{},
 			&layout, e_rr
 		)) ||
-		!Test_assert(t, "coopMatList", dev.createCommandList(2 * KIBI, 64, 16, commandList, true, e_rr)) ||
+		!Test_assert(t, "coopMatList", dev.createCommandList(
+			2 * KIBI, 64, 16, commandList, ECommandListFlags_AllowResize, e_rr
+		)) ||
 		!Test_assert(t, "coopMatBegin", commandList.begin(true, e_rr))
 	)
 		return;

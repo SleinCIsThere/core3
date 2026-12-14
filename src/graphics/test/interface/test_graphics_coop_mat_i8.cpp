@@ -201,7 +201,9 @@ extern "C" void Test_graphicsCoopMatI8(Test *t, GraphicsDeviceRef *deviceRef) {
 			file.list, "main", "CoopMatI8 pipeline", pipeline, ShaderVariant{},
 			&layout, e_rr
 		)) ||
-		!Test_assert(t, "coopMatI8List", dev.createCommandList(2 * KIBI, 64, 16, commandList, true, e_rr)) ||
+		!Test_assert(t, "coopMatI8List", dev.createCommandList(
+			2 * KIBI, 64, 16, commandList, ECommandListFlags_AllowResize, e_rr
+		)) ||
 		!Test_assert(t, "coopMatI8Begin", commandList.begin(true, e_rr))
 	)
 		return;

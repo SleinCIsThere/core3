@@ -194,7 +194,9 @@ namespace {
 			!Test_assert(t, "coopMat8Pipeline", dev.createComputePipeline(
 				file, "main", "CoopMat8 pipeline", pipeline, ShaderVariant{}, &layout, e_rr
 			)) ||
-			!Test_assert(t, "coopMat8List", dev.createCommandList(2 * KIBI, 64, 16, commandList, true, e_rr)) ||
+			!Test_assert(t, "coopMat8List", dev.createCommandList(
+				2 * KIBI, 64, 16, commandList, ECommandListFlags_AllowResize, e_rr
+			)) ||
 			!Test_assert(t, "coopMat8Begin", commandList.begin(true, e_rr))
 		)
 			return false;
