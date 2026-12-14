@@ -71,6 +71,7 @@ ATEST_SUITE(formats_wav);
 ATEST_SUITE(text);
 ATEST_SUITE(formats_inflate);
 ATEST_SUITE(formats_jpeg);
+ATEST_SUITE(formats_png);
 ATEST_SUITE(audio_interface);
 ATEST_SUITE(platforms_interface);
 ATEST_SUITE(graphics_interface);
@@ -127,6 +128,7 @@ static const ATestSuite ATest_suites[] = {
 	{ "text",                 OxC3_test_text,                 false, false },
 	{ "formats_inflate",      OxC3_test_formats_inflate,      false, false },
 	{ "formats_jpeg",         OxC3_test_formats_jpeg,         false, false },
+	{ "formats_png",          OxC3_test_formats_png,          false, false },
 
 	{ "audio_interface",      OxC3_test_audio_interface,      false, false },
 	{ "platforms_interface",  OxC3_test_platforms_interface,  false, false },

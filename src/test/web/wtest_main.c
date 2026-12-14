@@ -66,6 +66,7 @@ WTEST_SUITE(formats_wav);
 WTEST_SUITE(text);
 WTEST_SUITE(formats_inflate);
 WTEST_SUITE(formats_jpeg);
+WTEST_SUITE(formats_png);
 WTEST_SUITE(audio_interface);
 WTEST_SUITE(platforms_interface);
 WTEST_SUITE(shader_compiler);
@@ -117,6 +118,7 @@ static const WTestSuite WTest_suites[] = {
 	{ "text",                OxC3_test_text,                EWTestDir_Default      },
 	{ "formats_inflate",     OxC3_test_formats_inflate,     EWTestDir_Default      },
 	{ "formats_jpeg",        OxC3_test_formats_jpeg,        EWTestDir_Default      },
+	{ "formats_png",         OxC3_test_formats_png,         EWTestDir_Default      },
 
 	{ "audio_interface",     OxC3_test_audio_interface,     EWTestDir_Default      },
 	{ "platforms_interface", OxC3_test_platforms_interface, EWTestDir_Packages     },
