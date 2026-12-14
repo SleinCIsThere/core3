@@ -222,6 +222,31 @@ namespace recordingProbe {
 	}
 }
 
+namespace ticketProbe {
+
+	using namespace oxc;
+	using namespace oxc::c;
+	using namespace oxc::gfx;
+
+	void check(Test *t, Device &dev) {
+		const U32 words[4] = { 1, 2, 3, 4 };
+		auto data = Buffer_createRefConst(words, sizeof(words));
+		gfx::DeviceBuffer upload;
+		const U64 ticket = dev.nextSubmitId();
+		Test_assert(t, "nextIsSubmitPlusOne", ticket == dev.submitId() + 1);
+		Test_assert(t, "ticketIsSubmitId", dev.createBufferData(
+			EDeviceBufferUsage_None, EGraphicsResourceFlag_ShaderRead, "Ticket upload", &data, upload, nullptr, &t->err
+		) && dev.submit({}, {}, 0, 0, &t->err) && dev.submitId() == ticket);
+		Error err = Error_none();
+		const U64 kept = dev.nextSubmitId();
+		gfx::CommandList unclosed;
+		Test_assert(t, "refusedSubmitKeepsTicket", dev.createCommandList(
+			4 * KIBI, 64, 16, unclosed, ECommandListFlags_AllowResize, &err
+		) && !dev.submit({ &unclosed }, {}, 0, 0, &err) && dev.nextSubmitId() == kept
+		);
+	}
+}
+
 //A frame of only swapchains is accepted by GraphicsDeviceRef_submitCommands, so it has to work on every backend:
 // nothing is recorded, nothing executes, and the ring still advances.
 //Over a VIRTUAL window, so it runs headless; what it covers is the execute, which is the same for both kinds.
@@ -586,6 +611,10 @@ extern "C" void Test_graphicsSubmitFailure(oxc::c::Test *t, oxc::c::GraphicsDevi
 				c::Test_assert(t, "retriedUploadIntact", match);
 			}
 		}
+
+		//After the breadcrumb rows: its submits move fifId, which they read as the failed frame's slot.
+
+		ticketProbe::check(t, dev);
 	}
 
 clean:
