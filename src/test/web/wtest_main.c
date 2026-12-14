@@ -59,6 +59,7 @@ WTEST_SUITE(formats_oiSH);
 WTEST_SUITE(formats_oiPL);
 WTEST_SUITE(formats_oiSP);
 WTEST_SUITE(formats_oiSR);
+WTEST_SUITE(formats_decode);
 WTEST_SUITE(formats_wav);
 WTEST_SUITE(text);
 WTEST_SUITE(audio_interface);
@@ -105,6 +106,7 @@ static const WTestSuite WTest_suites[] = {
 	{ "formats_oiPL",        OxC3_test_formats_oiPL,        EWTestDir_Default      },
 	{ "formats_oiSP",        OxC3_test_formats_oiSP,        EWTestDir_Default      },
 	{ "formats_oiSR",        OxC3_test_formats_oiSR,        EWTestDir_Default      },
+	{ "formats_decode",      OxC3_test_formats_decode,      EWTestDir_Default      },
 	{ "formats_wav",         OxC3_test_formats_wav,         EWTestDir_Default      },
 	{ "text",                OxC3_test_text,                EWTestDir_Default      },
 
