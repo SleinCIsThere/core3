@@ -96,6 +96,9 @@ Local parsing uses the system timezone and daylight saving rules; a repeated loc
 - **Big integers** (`BigInt`, `U128`), **logging** with stack traces, and **texture formats**: the channel layout,
   bit depth and block compression of a texel, packed into one enum with a compact id beside it, which is what
   graphics, DDS and the shader compiler agree on.
+- **Big integers** (`BigInt`, `U128`) with decimal output, **logging** with stack traces, and **texture formats**: the
+  channel layout, bit depth and block compression of a texel, packed into one enum with a compact id beside it, which
+  is what graphics, DDS and the shader compiler agree on.
 
 ## types/math
 
