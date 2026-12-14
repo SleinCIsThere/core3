@@ -66,6 +66,7 @@ ATEST_SUITE(formats_oiPL);
 ATEST_SUITE(formats_oiSP);
 ATEST_SUITE(formats_oiSR);
 ATEST_SUITE(formats_decode);
+ATEST_SUITE(formats_tags);
 ATEST_SUITE(formats_wav);
 ATEST_SUITE(text);
 ATEST_SUITE(formats_inflate);
@@ -121,6 +122,7 @@ static const ATestSuite ATest_suites[] = {
 	{ "formats_oiSP",         OxC3_test_formats_oiSP,         false, false },
 	{ "formats_oiSR",         OxC3_test_formats_oiSR,         false, false },
 	{ "formats_decode",       OxC3_test_formats_decode,       false, false },
+	{ "formats_tags",         OxC3_test_formats_tags,         false, false },
 	{ "formats_wav",          OxC3_test_formats_wav,          false, false },
 	{ "text",                 OxC3_test_text,                 false, false },
 	{ "formats_inflate",      OxC3_test_formats_inflate,      false, false },
