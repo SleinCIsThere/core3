@@ -27,9 +27,19 @@ the [Formats table in STATUS.md](../STATUS.md#formats).
 | Meshes | OBJ, PLY | Both read into and write out of the flat mesh form in `types/mesh`: a position, a packed normal and a uv per vertex, and a triangle list. PLY is ASCII or binary in either byte order. A binary PLY with a fixed stride vertex element can also be read on a `JobQueue` (`Ply_readParallel`), splitting the vertex and face records into chunks that decode in parallel and merge into the same bytes `Ply_read` would have produced; ascii, `ComputeNormals`, `QuantizePositions` and a few header shapes a BLAS source rarely has stay on the single pass |
 | Audio | WAV | Wave audio, its chunks found by walking the file through a stream rather than loading it whole |
 | Data | Text index | In-memory inverted index over U64-keyed documents the application already holds: token, phrase and prefix search with positions, Unicode case-folded. Not a file format; the index is rebuilt from the documents at open. See [file/text_index.md](file/text_index.md) |
+| Data | JSON | RFC 8259: a pull reader over a text, a tree in one allocation, and a writer into a `CharString` |
 
 A mesh file may carry more per vertex properties than the flat form holds. Those are parsed past and dropped, so
 reading and writing a file back gives its geometry, not the file.
+
+### JSON
+
+`json_reader.h` pulls tokens over a text, unescaping into a scratch the caller supplies. `json_tree.h` reads a
+document into one allocation of values that outlive the text, and `json_writer.h` writes one into a `CharString`.
+In a tree, `JsonDoc_member` finds a member by name, `JsonDoc_raw` returns a value's text and `JsonDoc_hex` decodes
+a string that `JsonWriter_hex` wrote. Nesting is limited to 64 levels, the caller caps the value count, strings
+must be valid UTF-8, and a member name may not repeat. Of the read options, `zeroBytes` allows `\u0000` and
+`anyNumber` reads a number no `F64` holds as 0.
 
 ## OxC3's own formats
 
