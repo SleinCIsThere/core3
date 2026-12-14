@@ -64,6 +64,7 @@ void Test_aes128gcm(Test *test);
 void Test_aes256gcm(Test *test);
 void Test_bufferEncryptAuto(Test *test);  //Defined in the C++ TU test_types_container_buffer_encrypt_auto.cpp
 void Test_sha256(Test *test);
+void Test_sha256Impl(Test *test);   //Defined in the C++ TU test_types_container_sha256.cpp
 void Test_sha512(Test *test);       //Defined in the C++ TU test_types_container_sha512.cpp
 void Test_sha384(Test *test);       //Defined in the C++ TU test_types_container_sha512.cpp
 void Test_crc32c(Test *test);
