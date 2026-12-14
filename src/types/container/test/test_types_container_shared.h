@@ -38,6 +38,8 @@ void Test_stringReplaceString(Test *test);    //CharString_replaceString/replace
 void Test_listCharStringConcat(Test *test);   //ListCharString_concat/concatString/combine
 void Test_typeIdStrings(Test *test);          //ETypeId_parse/CharString_createFromETypeId
 void Test_stringFormat(Test *test);           //CharString_format/appendFormat
+//Defined in the C++ TU test_types_container_string_mut_replace_transform.cpp
+void Test_stringMutReplaceTransform(Test *test);   //replace, replaceAll, transform, toLower, toUpper, formatPath
 void Test_containerBuffer(Test *test);
 void Test_filePaths(Test *test);    //File_resolve / File_makeRelative
 void Test_list(Test *test);

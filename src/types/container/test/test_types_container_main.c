@@ -63,6 +63,7 @@ OXC3_TEST_MAIN(types_container) {
 	Test_listCharStringConcat(&t);
 	Test_typeIdStrings(&t);
 	Test_stringFormat(&t);
+	Test_stringMutReplaceTransform(&t);
 	Test_containerBuffer(&t);
 	Test_filePaths(&t);
 	Test_list(&t);
