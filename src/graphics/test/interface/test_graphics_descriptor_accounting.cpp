@@ -89,7 +89,7 @@ namespace {
 
 		if(!Test_assert(t, name, GraphicsDeviceRef_create(
 			instRef, &selected, EGraphicsDeviceFlags_None, EGraphicsBufferingMode_Default, nullptr,
-			reserve, &deviceRef, &t->err
+			reserve, nullptr, &deviceRef, &t->err
 		)))
 			return Device();
 
@@ -685,7 +685,7 @@ extern "C" void Test_graphicsDescriptorAccountingBindless(
 
 		if(GraphicsDeviceRef_create(
 			instRef, &selected, EGraphicsDeviceFlags_None, EGraphicsBufferingMode_Default, nullptr,
-			&reserve, &deviceRef, &t->err
+			&reserve, nullptr, &deviceRef, &t->err
 		)) {
 
 			Device dev = Device::share(deviceRef);
