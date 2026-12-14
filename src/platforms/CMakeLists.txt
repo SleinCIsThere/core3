@@ -67,6 +67,10 @@ target_link_libraries(
 	OxC3_formats_oiXX OxC3_formats_oiCA OxC3_formats_oiDL OxC3_formats_dds
 )
 
+# Internal headers (platforms/generic/*_internal.h) live under src and are never packaged
+
+target_include_directories(OxC3_platforms PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/..")
+
 if(WIN32)
 	target_link_libraries(OxC3_platforms PUBLIC dwmapi dwrite Msimg32)
 elseif(APPLE)
@@ -206,6 +210,8 @@ if(EnableTests AND OxC3TestExecutables)
 	#  handle. A dependency edge is enough to build them before the run.
 
 	add_dependencies(OxC3_plinttst OxC3_platforms_ext_good OxC3_platforms_ext_bad)
+
+	target_include_directories(OxC3_plinttst PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/..")
 	set_target_properties(OxC3_plinttst PROPERTIES FOLDER Oxsomi/test/platforms)
 
 	add_virtual_files(

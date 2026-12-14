@@ -161,6 +161,7 @@ namespace oxc {
 			void (*onButton)(void*, Window, c::InputDevice*, c::InputHandle, c::Bool);
 			void (*onAxis)(void*, Window, c::InputDevice*, c::InputHandle, c::F32);
 			void (*onTypeChar)(void*, Window, c::CharString);
+			void (*onDropFiles)(void*, Window, c::ListCharString);
 		};
 
 		struct Callbacks {
@@ -174,6 +175,7 @@ namespace oxc {
 			void (*onButton)(Window, c::InputDevice*, c::InputHandle, c::Bool isDown) = nullptr;
 			void (*onAxis)(Window, c::InputDevice*, c::InputHandle, c::F32 value) = nullptr;
 			void (*onTypeChar)(Window, c::CharString) = nullptr;
+			void (*onDropFiles)(Window, c::ListCharString paths) = nullptr;
 		};
 
 		//Plain-function form adapters:
@@ -204,6 +206,10 @@ namespace oxc {
 
 			inline void plainChar(void *a, Window w, c::CharString s) noexcept { plainOf(a)->onTypeChar(w, s); }
 
+			inline void plainDropFiles(void *a, Window w, c::ListCharString paths) noexcept {
+				plainOf(a)->onDropFiles(w, paths);
+			}
+
 			[[nodiscard]] inline Table tableFor(Callbacks *cb) noexcept {
 
 				Table t{};
@@ -218,6 +224,7 @@ namespace oxc {
 				if(cb->onButton)     t.onButton = plainButton;
 				if(cb->onAxis)       t.onAxis = plainAxis;
 				if(cb->onTypeChar)   t.onTypeChar = plainChar;
+				if(cb->onDropFiles)  t.onDropFiles = plainDropFiles;
 
 				return t;
 			}
@@ -355,6 +362,12 @@ namespace oxc {
 				if(t && t->onTypeChar) t->onTypeChar(t->app, Window(w), str);
 			}
 
+			inline void onDropFiles(c::Window *w, c::ListCharString paths) noexcept {
+				Table *t = tableOf(w);
+
+				if(t && t->onDropFiles) t->onDropFiles(t->app, Window(w), paths);
+			}
+
 			//Member-function form:
 			// one thunk per callback, generated for the app type and used only when that member exists,
 			// so an app declares exactly what it handles.
@@ -389,6 +402,10 @@ namespace oxc {
 
 				static void onTypeChar(void *a, Window w, c::CharString str) noexcept {
 					((T*) a)->onTypeChar(w, str);
+				}
+
+				static void onDropFiles(void *a, Window w, c::ListCharString paths) noexcept {
+					((T*) a)->onDropFiles(w, paths);
 				}
 
 				[[nodiscard]] static Table make(T &app) noexcept {
@@ -426,6 +443,9 @@ namespace oxc {
 
 					if constexpr(requires(T &x, Window w, c::CharString s) { x.onTypeChar(w, s); })
 						t.onTypeChar = onTypeChar;
+
+					if constexpr(requires(T &x, Window w, c::ListCharString s) { x.onDropFiles(w, s); })
+						t.onDropFiles = onDropFiles;
 
 					return t;
 				}
@@ -615,6 +635,7 @@ namespace oxc {
 				raw.onDeviceButton = detail::onButton;
 				raw.onDeviceAxis = detail::onAxis;
 				raw.onTypeChar = detail::onTypeChar;
+				raw.onDropFiles = detail::onDropFiles;
 
 				c::WindowRef *w = nullptr;
 

@@ -20,8 +20,24 @@
 
 //platforms/generic/window_manager_internal.h
 
+//What the generic window manager shares with the platform event sources and the tests; not part of the public API.
+
 #pragma once
-#include "types/base/types.h"
+#include "platforms/window.h"
+
+#ifdef __cplusplus
+	extern "C" {
+#endif
 
 //Timeout to whole ms rounded up; headless clamps to maxMs; U64_MAX means infinite.
+
 U64 WindowManager_waitMs(Ns timeout, Bool headless, U64 maxMs);
+
+//Fires onDropFiles only when the window has one set and is finalized; the list and its strings are valid only
+// during the call.
+
+void Window_dispatchDropFiles(Window *w, ListCharString paths);
+
+#ifdef __cplusplus
+	}
+#endif
