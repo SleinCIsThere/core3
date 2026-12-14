@@ -2026,6 +2026,10 @@ void Test_extension(Test *t);
 
 void Test_networkAll(Test *t);
 
+//Defined in the C++ TU test_platforms_env_parse.cpp.
+
+void Test_platformEnvParse(Test *t);
+
 // -- entry point ---------------------------------------------------------------
 
 OXC3_TEST_ENTRY(platforms_interface) {
@@ -2076,6 +2080,7 @@ OXC3_TEST_ENTRY(platforms_interface) {
 	Test_allocatorTracking(&t);
 	Test_platformEnv(&t);
 	Test_platformsEnvHpp(&t);
+	Test_platformEnvParse(&t);
 
 	Test_networkAll(&t);
 
