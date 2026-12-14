@@ -2034,6 +2034,10 @@ void Test_platformEnvParse(Test *t);
 
 void Test_platformsVirtualStream(Test *t);
 
+//Defined in the C++ TU test_platforms_hpp.cpp.
+
+void Test_platformsWaitEvents(Test *t);
+
 // -- entry point ---------------------------------------------------------------
 
 OXC3_TEST_ENTRY(platforms_interface) {
@@ -2051,6 +2055,7 @@ OXC3_TEST_ENTRY(platforms_interface) {
 
 	Test_platformsWindowManager(&t);
 	Test_platformsWindowVirtual(&t);
+	Test_platformsWaitEvents(&t);
 
 	Test_platformsKeyboard(&t);
 	Test_platformsMouse(&t);

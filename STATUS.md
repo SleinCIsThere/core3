@@ -72,6 +72,7 @@ and compare triangles rather than vertices, since a read renumbers vertices into
 | File durability (flush/sync) | ✅ | ✅ | 🟡 | 🟡 | 🟡 fsync, NODERAWFS only |
 | Window + monitors | ✅ | 🟡 Wayland only (no X11) | ❌ yet | ✅ | 🟡 canvas per window, CPU blit only |
 | Cursor shapes | ✅ | ✅ | ❌ yet | ❌ no pointer | ✅ |
+| Event wait / wakeup / redraw | 🟡 written, not yet run | 🟡 CI headless only | 🟡 bounded sleep | 🟡 written, not yet run | ❌ no blocking wait |
 | Keyboard/mouse (multi-device) | ✅ | ✅ | ❌ yet | 🟡 touch story undocumented | ❌ yet |
 | Dynamic libraries | ✅ | ✅ | ✅ | ✅ | ❌ needs MAIN_MODULE |
 | Extension registry | ✅ (plinttst Extension) | ✅ (plinttst Extension) | 🟡 generic sources, not run yet | 🟡 loadSystem path, not run yet | 🟡 static registry only (no dynamic loading) |

@@ -95,6 +95,11 @@ and its subpixel layout, for rendering that depends on it.
 The application can ask for one of a small set of standard cursor shapes over a window (ECursorShape), which the
 platform maps to its own cursors. Platforms without a pointer report the call unsupported.
 
+The manager's loop can sleep instead of polling: `WindowManager_waitEvents` blocks the manager's thread until the
+next event, a wakeup or a timeout, then dispatches what arrived; web refuses the blocking wait and headless returns
+within 16 ms. `WindowManager_wakeup` is thread-safe, so another thread can end a wait, and a wakeup that arrives
+before the wait is not lost. `Window_requestRedraw` wakes the owning manager so the next step draws.
+
 ## Input
 
 Input devices are a generic set of buttons and axes. A button's state says whether it is up or down and whether it
