@@ -110,6 +110,8 @@ bit identical to `@pack.hlsli` so data packed on either side reads back the same
 display transforms (Reinhard, ACES, AgX, PBR Neutral) and the sRGB transfer function, with twins in `@tonemap.hlsli`.
 128 bit arithmetic lives with `U128` in `u128_base.h`: `U128_mul` gives the low 128 bits of a product, and
 `U128_divMod` is the checked division, with `U128_div` and `U128_mod` returning zero for a zero divisor.
+`color.h` converts encoded video between Y'Cb'Cr' and R'G'B' (BT.601 and BT.709, limited and full range), with
+twins in `@color.hlsli` that use the same constants.
 
 `F32x4_saturate` clamps lanes to [0, 1], mapping NaN and negative zero to positive zero.
 The RGB8 and sRGB8 packers use it before conversion. `F32x4_dot4` sums adjacent pairs on every backend,
