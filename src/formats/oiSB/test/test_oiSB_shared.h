@@ -99,3 +99,7 @@ void Test_SBFileSettingsFlags(Test *t);
 void Test_SBFileStructNameLength(Test *t);
 void Test_SBFilePrintMalformed(Test *t);
 void Test_SBFileVariableReasons(Test *t);
+
+//Defined in the C++ TU test_oiSB_equals_print.cpp
+void Test_SBFileEqualsEdges(Test *t);
+void Test_ListSBFileFreeUnderlying(Test *t);
