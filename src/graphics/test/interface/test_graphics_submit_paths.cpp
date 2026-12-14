@@ -186,7 +186,9 @@ namespace recordingProbe {
 		Thread *thread = nullptr;
 		RecordingWait recording = { {}, {}, {}, &list };
 
-		if(!Test_assert(t, "createRecordingList", dev.createCommandList(4 * KIBI, 4, 1, list, true, &t->err)))
+		if(!Test_assert(t, "createRecordingList", dev.createCommandList(
+			4 * KIBI, 4, 1, list, ECommandListFlags_AllowResize, &t->err
+		)))
 			return;
 
 		if(Test_assert(t, "recordingWorker", Thread_create(alloc, recordingWorker, &recording, &thread, &t->err))) {

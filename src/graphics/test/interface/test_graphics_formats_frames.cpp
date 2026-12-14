@@ -656,7 +656,9 @@ namespace mipProbe {
 
 			gfx::CommandList list;
 
-			ok = Test_assert(t, "scopeList", dev.createCommandList(4 * c::KIBI, 64, 16, list, true, &t->err)) &&
+			ok = Test_assert(t, "scopeList", dev.createCommandList(
+				4 * c::KIBI, 64, 16, list, c::ECommandListFlags_AllowResize, &t->err
+			)) &&
 				Test_assert(t, "scopeBegin", list.begin(true, &t->err));
 
 			if(ok) {
