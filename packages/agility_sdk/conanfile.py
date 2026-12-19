@@ -7,12 +7,12 @@ required_conan_version = ">=2.0"
 class agility_sdk(ConanFile):
 
 	name = "agility_sdk"
-	version = "2026.11.02"
+	version = "2026.12.19"
 
 	license = "Microsoft DirectX, Direct3D WARP and MIT licenses"
 	author = "Microsoft"
 	url = "https://www.nuget.org/profiles/Direct3D"
-	description = "Library that contains both d3d10warp.dll (1.65535.20-preview) and the agility sdk (1.722.0-preview)"
+	description = "Library that contains both d3d10warp.dll (1.65535.23-preview) and the agility sdk (1.722.0-preview)"
 	topics = ("microsoft", "d3d12", "agility", "directx", "warp", "pre-built")
 
 	exports_sources = [ "agility/build/native/include/*.h", "agility/LICENSE.txt", "agility/LICENSE-CODE.txt", "warp/LICENSE.txt" ]
@@ -30,7 +30,7 @@ class agility_sdk(ConanFile):
 		# Stay on 1.65535.20 until a core that matches it ships.
 
 		download(
-			self, "https://www.nuget.org/api/v2/package/Microsoft.Direct3D.WARP/1.65535.20-preview", "warp.zip"
+			self, "https://www.nuget.org/api/v2/package/Microsoft.Direct3D.WARP/1.65535.23-preview", "warp.zip"
 		)
 
 		unzip(self, "warp.zip", "warp")
