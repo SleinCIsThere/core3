@@ -7,12 +7,12 @@ required_conan_version = ">=2.0"
 class agility_sdk(ConanFile):
 
 	name = "agility_sdk"
-	version = "2026.12.19"
+	version = "2026.12.20"
 
 	license = "Microsoft DirectX, Direct3D WARP and MIT licenses"
 	author = "Microsoft"
 	url = "https://www.nuget.org/profiles/Direct3D"
-	description = "Library that contains both d3d10warp.dll (1.65535.23-preview) and the agility sdk (1.722.0-preview)"
+	description = "Library that contains both d3d10warp.dll (1.65535.23-preview) and the agility sdk (1.722.1-preview)"
 	topics = ("microsoft", "d3d12", "agility", "directx", "warp", "pre-built")
 
 	exports_sources = [ "agility/build/native/include/*.h", "agility/LICENSE.txt", "agility/LICENSE-CODE.txt", "warp/LICENSE.txt" ]
@@ -35,7 +35,7 @@ class agility_sdk(ConanFile):
 
 		unzip(self, "warp.zip", "warp")
 
-		download(self, "https://www.nuget.org/api/v2/package/Microsoft.Direct3D.D3D12/1.722.0-preview", "d3d12.zip")
+		download(self, "https://www.nuget.org/api/v2/package/Microsoft.Direct3D.D3D12/1.722.1-preview", "d3d12.zip")
 		unzip(self, "d3d12.zip", "agility")
 
 	#Find a LICENSE.txt case-insensitively under `folder` and stage it into the package as `dstName`.
