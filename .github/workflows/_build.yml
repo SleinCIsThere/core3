@@ -202,6 +202,11 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Runner CPU
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Get-CimInstance Win32_Processor | Format-List Name,NumberOfCores,NumberOfLogicalProcessors
+
       # ── Python setup (only where the runner doesn't ship the right version) ──
       - uses: actions/setup-python@v5
         if: inputs.setup_python

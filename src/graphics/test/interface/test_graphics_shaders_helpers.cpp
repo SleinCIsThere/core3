@@ -282,6 +282,14 @@ namespace oxc { namespace gfxtest {
 				matching, expected, firstBad, pixels.pixels[firstBad]
 			);
 
+		if(matching != 64)
+			for(c::U64 y = 0; y < 8; ++y)
+				Log::debugLn(
+					*dev.alloc(), "-- row %" PRIu64 ": %08X %08X %08X %08X %08X %08X %08X %08X", y,
+					pixels.pixels[y * 8], pixels.pixels[y * 8 + 1], pixels.pixels[y * 8 + 2], pixels.pixels[y * 8 + 3],
+					pixels.pixels[y * 8 + 4], pixels.pixels[y * 8 + 5], pixels.pixels[y * 8 + 6], pixels.pixels[y * 8 + 7]
+				);
+
 		return c::Test_assert(t, "pixelsMatch", matching == 64);
 	}
 
