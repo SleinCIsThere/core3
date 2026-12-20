@@ -137,10 +137,12 @@ jobs:
       cancel-in-progress: true
 
     # Only meaningful for a job that built with -asan/-ubsan, harmless (empty) everywhere else.
+    # abort_on_error/halt_on_error are what make a finding fail the step instead of scrolling by.
     #
-    # Leak detection runs on the Linux legs only: they are the ones measured, and cmake/lsan_suppressions.txt
-    # covers what leaks there that isn't ours. macOS and Windows stay off, never measured, where the suites'
-    # own allocation counts (the "NoLeaks" checks) are what guard our allocator.
+    # LeakSanitizer runs on the Linux and macOS legs, with the suppressions file for what leaks there that isn't ours.
+    # Windows has none to turn on: clang-cl's AddressSanitizer is built without LeakSanitizer, and with
+    # detect_leaks=1 every sanitized process stops at startup. Android and web read none of these options: the app
+    # on the device takes its own from the shim packaged into the apk, and the web bundle from its module.
     #
     # detect_odr_violation=0: OxC3 deliberately links its core static libs into both the executable and a
     # shared module (the shader compiler .so/.dylib, dynamic graphics), so a file-scope global like
@@ -148,11 +150,11 @@ jobs:
     # registrations of the same symbol and aborts; the "violation" is an artifact of that linking, not a bug.
 
     env:
-      ASAN_OPTIONS: ${{ inputs.sanitizers && format('detect_leaks={0}:abort_on_error=1:detect_odr_violation=0', inputs.os == 'linux' && '1' || '0') || '' }}
+      ASAN_OPTIONS: ${{ inputs.sanitizers && format('detect_leaks={0}:abort_on_error=1:detect_odr_violation=0', (inputs.os == 'linux' || inputs.os == 'macos') && '1' || '0') || '' }}
 
-      # The suppressions build.py gives the tools a build runs, for what this job runs outside the test harness.
+      # The suppressions the build gives the tools it runs, for what this job runs outside the test harness.
 
-      LSAN_OPTIONS: ${{ inputs.sanitizers && inputs.os == 'linux' && format('suppressions={0}/cmake/lsan_suppressions.txt', github.workspace) || '' }}
+      LSAN_OPTIONS: ${{ inputs.sanitizers && (inputs.os == 'linux' || inputs.os == 'macos') && format('suppressions={0}/cmake/lsan_suppressions.txt', github.workspace) || '' }}
 
       UBSAN_OPTIONS: ${{ inputs.sanitizers && 'print_stacktrace=1:halt_on_error=1' || '' }}
 
@@ -626,6 +628,29 @@ jobs:
       - name: Use OpenAL Soft's null backend (macOS)
         if: runner.os == 'macOS'
         run: echo "ALSOFT_DRIVERS=null" >> "$GITHUB_ENV"
+
+      # A leak checker that never reports looks exactly like a clean run, so a leg with leak detection on first
+      # shows that its compiler's runtime has one: a program that leaks on purpose, built with the compiler the
+      # build uses and run under this job's options, has to fail with a LeakSanitizer report.
+
+      - name: Check that LeakSanitizer reports a leak
+        if: inputs.sanitizers && (inputs.os == 'linux' || inputs.os == 'macos')
+        shell: bash
+        env:
+          BUILD_FLAGS: ${{ inputs.build_flags }}
+        run: |
+          cc=$([ "$RUNNER_OS" = Linux ] && echo gcc || echo clang)
+          case " $BUILD_FLAGS " in *" -compiler clang "*) cc=clang ;; *" -compiler gcc "*) cc=gcc ;; esac
+          printf '%s\n' '#include <stdlib.h>' 'void *volatile kept;' \
+            'int main() { for(int i = 0; i < 16; ++i) kept = malloc(64); kept = 0; return 0; }' > "$RUNNER_TEMP/leak.c"
+          "$cc" -fsanitize=address -g -o "$RUNNER_TEMP/leak" "$RUNNER_TEMP/leak.c"
+          if "$RUNNER_TEMP/leak" 2> "$RUNNER_TEMP/leak.log" ||
+            ! grep -q "LeakSanitizer: detected memory leaks" "$RUNNER_TEMP/leak.log"; then
+            cat "$RUNNER_TEMP/leak.log"
+            echo "::error::$cc's AddressSanitizer reported no leak with detect_leaks=1, so this leg cannot check for leaks"
+            exit 1
+          fi
+          grep "SUMMARY" "$RUNNER_TEMP/leak.log"
 
       # -deploy exports the conan package and lays it out under prebuilt/<mode>, so what ends up published
       # is defined by conanfile.py's package() rather than by a second list of globs that can drift from it.

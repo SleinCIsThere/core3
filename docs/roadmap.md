@@ -369,8 +369,8 @@ Roughly ordered by how often the gap bites.
 - **Parser corpus / fuzzing** beyond oiCA/oiDL/oiSH/DDS: PLY, OBJ, WAV, oiSP (sp_file.c, 1922 lines), oiPL, oiBC.
   oiSP and oiPL have a single thin test file each.
 - **Sanitizers and analysis:** a ThreadSanitizer job (JobQueue, SpinLock, atomics, the graphics locking contracts),
-  a coverage report, static analysis (clang-tidy / MSVC /analyze). LeakSanitizer is off (detect_leaks=0), so paths
-  that bypass Platform_instance->alloc (process/argv code in uprocess.c ~54,108, wplatform.c ~221) are unchecked.
+  a coverage report, static analysis (clang-tidy / MSVC /analyze). Windows has no LeakSanitizer, so its code that
+  bypasses Platform_instance->alloc (wplatform.c ~293) is unchecked.
 - **Graphics tests missing:** VRS, dispatchMesh on either backend. Device loss and multi queue are
   only lightly covered. The MoltenVK pass rate has never been measured.
 - **Unit tests for the command recorder / validator** (API independent, so testable without a device).

@@ -60,7 +60,7 @@ ANDROID_SANITIZER_ARCHES = { "x64": "x86_64", "arm64": "aarch64" }
 # allow_user_segv_handler, because platform.c installs a handler of its own and ASan otherwise takes the
 # signal from it.
 # detect_leaks, because the suites already assert their allocation counts return to zero while the driver and
-# the loader leak by design at exit, the same reason _build.yml turns it off for the host jobs.
+# the loader leak by design at exit.
 # log_to_syslog, because android starts this through logwrapper, which already routes stderr into logcat.
 # UBSAN_OPTIONS is set here for the same reason it is set for the host jobs: a UBSan finding prints and
 # carries on otherwise, and a dead process is the only thing the test runner can see.
