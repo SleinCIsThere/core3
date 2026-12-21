@@ -639,18 +639,29 @@ jobs:
         env:
           BUILD_FLAGS: ${{ inputs.build_flags }}
         run: |
-          cc=$([ "$RUNNER_OS" = Linux ] && echo gcc || echo clang)
-          case " $BUILD_FLAGS " in *" -compiler clang "*) cc=clang ;; *" -compiler gcc "*) cc=gcc ;; esac
           printf '%s\n' '#include <stdlib.h>' 'void *volatile kept;' \
             'int main() { for(int i = 0; i < 16; ++i) kept = malloc(64); kept = 0; return 0; }' > "$RUNNER_TEMP/leak.c"
-          "$cc" -fsanitize=address -g -o "$RUNNER_TEMP/leak" "$RUNNER_TEMP/leak.c"
-          if "$RUNNER_TEMP/leak" 2> "$RUNNER_TEMP/leak.log" ||
-            ! grep -q "LeakSanitizer: detected memory leaks" "$RUNNER_TEMP/leak.log"; then
-            cat "$RUNNER_TEMP/leak.log"
-            echo "::error::$cc's AddressSanitizer reported no leak with detect_leaks=1, so this leg cannot check for leaks"
-            exit 1
-          fi
-          grep "SUMMARY" "$RUNNER_TEMP/leak.log"
+          if [ "$RUNNER_OS" != macOS ]; then echo "probe branch: macOS only"; exit 1; fi
+          # Probe 1: Apple clang's AddressSanitizer
+          clang --version | head -n 1
+          clang -fsanitize=address -g -o "$RUNNER_TEMP/a" "$RUNNER_TEMP/leak.c"
+          "$RUNNER_TEMP/a" > "$RUNNER_TEMP/a.log" 2>&1; echo "PROBE apple-clang rc=$?"
+          grep -E "LeakSanitizer|not supported|SUMMARY" "$RUNNER_TEMP/a.log" || true
+          # Probe 2: Homebrew's upstream LLVM clang
+          p=
+          for f in llvm llvm@20 llvm@19 llvm@18; do
+            q=$(brew --prefix "$f" 2>/dev/null) && [ -x "$q/bin/clang" ] && { p=$q; break; }
+          done
+          [ -n "$p" ] || { brew install llvm > /dev/null 2>&1; p=$(brew --prefix llvm); }
+          "$p/bin/clang" --version | head -n 1
+          "$p/bin/clang" -fsanitize=address -g -o "$RUNNER_TEMP/b" "$RUNNER_TEMP/leak.c"
+          "$RUNNER_TEMP/b" > "$RUNNER_TEMP/b.log" 2>&1; echo "PROBE brew-llvm rc=$?"
+          grep -E "LeakSanitizer|not supported|SUMMARY" "$RUNNER_TEMP/b.log" || true
+          # Probe 3: Apple's leaks tool on a build without sanitizers
+          clang -g -o "$RUNNER_TEMP/c" "$RUNNER_TEMP/leak.c"
+          MallocStackLogging=1 leaks --atExit -- "$RUNNER_TEMP/c" > "$RUNNER_TEMP/c.log" 2>&1; echo "PROBE leaks-tool rc=$?"
+          grep -E "leaks for|leak(s)? for [0-9]+ total" "$RUNNER_TEMP/c.log" | head -n 3 || true
+          echo "probe branch: stop here"; exit 1
 
       # -deploy exports the conan package and lays it out under prebuilt/<mode>, so what ends up published
       # is defined by conanfile.py's package() rather than by a second list of globs that can drift from it.
