@@ -148,6 +148,8 @@ def main():
 				f.write(f"First hang: {name}\n\n```\n{ps}\n{tail}\n{stacks}\n```\n\n")
 			print("::warning::first hang " + name + " ps: " + ps.replace("\n", " / ")[:1500], flush=True)
 			print("::warning::first hang output tail: " + tail.replace("\n", " / ")[-1500:], flush=True)
+			for part in stacks.split("--- sample ")[1:]:
+				print("::warning::first hang sample " + part.replace("\n", " / ")[:6000], flush=True)
 
 		if not ok:
 			failed.append(t["name"])
