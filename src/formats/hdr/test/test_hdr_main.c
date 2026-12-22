@@ -23,7 +23,7 @@
 #include "types/test/test.h"
 #include "test_hdr_shared.h"
 #include "types/container/test/basic_alloc.h"
-#include <stdlib.h>
+#include <string.h>
 
 OXC3_TEST_MAIN(formats_hdr) {
 
@@ -31,7 +31,7 @@ OXC3_TEST_MAIN(formats_hdr) {
 	Test t = (Test){ 0 };
 	t.alloc = &alloc;
 
-	void *volatile planted = malloc(123);
+	char *volatile planted = strdup("planted leak");
 	(void) planted;
 
 	Test_HDRRoundTripBasic(&t);
