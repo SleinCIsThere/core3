@@ -23,12 +23,16 @@
 #include "types/test/test.h"
 #include "test_hdr_shared.h"
 #include "types/container/test/basic_alloc.h"
+#include <stdlib.h>
 
 OXC3_TEST_MAIN(formats_hdr) {
 
 	const Allocator alloc = BasicAllocator_instance;
 	Test t = (Test){ 0 };
 	t.alloc = &alloc;
+
+	void *volatile planted = malloc(123);
+	(void) planted;
 
 	Test_HDRRoundTripBasic(&t);
 	Test_HDRRoundTripKeepRGBEMatchesDecoded(&t);
