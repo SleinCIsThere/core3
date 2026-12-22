@@ -732,7 +732,18 @@ jobs:
           grep -E "leaks? for" "$RUNNER_TEMP/leak.log"
           ctest --test-dir build/Debug/*/*/build/Debug --show-only=json-v1 > "$RUNNER_TEMP/tests.json" 2>/dev/null ||
             ctest --test-dir "$(dirname "$(find build -name CTestTestfile.cmake -path '*Debug*' | head -n 1)")" --show-only=json-v1 > "$RUNNER_TEMP/tests.json"
-          ${{ inputs.python_cmd }} .github/leaks_check.py "$RUNNER_TEMP/tests.json"
+          mkdir -p "$RUNNER_TEMP/leaks_probe"
+          cp "$RUNNER_TEMP/leak.log" "$RUNNER_TEMP/leaks_probe/self_test.log"
+          ${{ inputs.python_cmd }} -u .github/leaks_check.py "$RUNNER_TEMP/tests.json" 2>&1 | tee "$RUNNER_TEMP/leaks_probe/log.txt"
+
+      - name: Upload the leaks probe output
+        if: always() && inputs.os == 'macos' && !inputs.sanitizers
+        uses: actions/upload-artifact@v4
+        with:
+          name: leaks-probe-${{ inputs.hook_name }}
+          path: ${{ runner.temp }}/leaks_probe
+          if-no-files-found: warn
+          retention-days: 3
 
       - name: Build Release
         if: inputs.os != 'android' && inputs.os != 'web'

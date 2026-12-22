@@ -106,21 +106,37 @@ def main():
 		except subprocess.TimeoutExpired:
 
 			rc = "timeout"
-			kids = subprocess.run(["pgrep", "-P", str(p.pid)], capture_output=True, text=True).stdout.split()
-			ps = subprocess.run(["ps", "-o", "pid,ppid,stat,etime,command", "-g", str(os.getpgid(p.pid))],
-				capture_output=True, text=True).stdout
-			stacks = ""
+			probe = os.path.join(os.environ.get("RUNNER_TEMP", "/tmp"), "leaks_probe")
+			os.makedirs(probe, exist_ok=True)
+			stacks, ps, kids = "", "", []
+
+			try:
+				kids = subprocess.run(["pgrep", "-P", str(p.pid)], capture_output=True, text=True, timeout=20).stdout.split()
+				ps = subprocess.run(["ps", "-axo", "pid,ppid,stat,etime,command"], capture_output=True, text=True,
+					timeout=20).stdout
+			except Exception as ex:
+				ps += f"ps failed: {ex!r}\n"
 
 			for pid in [str(p.pid)] + kids:
-				out = f"{os.environ.get('RUNNER_TEMP', '/tmp')}/sample_{pid}.txt"
-				subprocess.run(["sudo", "-n", "sample", pid, "2", "-file", out], capture_output=True, timeout=60)
+				out = os.path.join(probe, f"sample_{t['name']}_{pid}.txt")
 				try:
+					subprocess.run(["sudo", "-n", "sample", pid, "2", "-file", out], capture_output=True, timeout=45)
 					stacks += f"--- sample {pid}\n" + open(out, errors="replace").read()[:6000] + "\n"
-				except OSError:
-					stacks += f"--- sample {pid}: none\n"
+				except Exception as ex:
+					stacks += f"--- sample {pid}: {ex!r}\n"
+
+			print(f"timeout in {t['name']}: leaks pid {p.pid}, children {kids}", flush=True)
+			print(ps, flush=True)
+			print(stacks, flush=True)
+
+			for pid in kids:
+				subprocess.run(["sudo", "-n", "kill", "-9", pid], capture_output=True)
 
 			p.kill()
-			text, _ = p.communicate()
+			try:
+				text, _ = p.communicate(timeout=30)
+			except Exception as ex:
+				text = f"leaks did not exit after SIGKILL: {ex!r}"
 			hangs.append((t["name"], ps, stacks, text[-3000:]))
 
 		summary, kept, ignored = analyse(text)
@@ -157,6 +173,9 @@ def main():
 			print(text)
 			print("::endgroup::")
 			print(f"::error::{t['name']} leaks memory ({len(kept)} stack groups besides the ignored one)")
+
+	left = subprocess.run(["ps", "-axo", "pid,ppid,stat,etime,command"], capture_output=True, text=True).stdout
+	print("processes left at the end:\n" + "\n".join(l for l in left.splitlines() if "leaks" in l or "OxC3" in l or "_test" in l), flush=True)
 
 	if len(lines) % 4:
 		print("::notice::" + " | ".join(lines[-(len(lines) % 4):]), flush=True)
