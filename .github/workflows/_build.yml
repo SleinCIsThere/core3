@@ -642,11 +642,13 @@ jobs:
           printf '%s\n' '#include <stdlib.h>' 'void *volatile kept;' \
             'int main() { for(int i = 0; i < 16; ++i) kept = malloc(64); kept = 0; return 0; }' > "$RUNNER_TEMP/leak.c"
           if [ "$RUNNER_OS" != macOS ]; then echo "probe branch: macOS only"; exit 1; fi
+          # Each probe program is expected to fail, so keep going and print what it wrote
+          set +e
           # Probe 1: Apple clang's AddressSanitizer
           clang --version | head -n 1
           clang -fsanitize=address -g -o "$RUNNER_TEMP/a" "$RUNNER_TEMP/leak.c"
           "$RUNNER_TEMP/a" > "$RUNNER_TEMP/a.log" 2>&1; echo "PROBE apple-clang rc=$?"
-          grep -E "LeakSanitizer|not supported|SUMMARY" "$RUNNER_TEMP/a.log" || true
+          head -n 25 "$RUNNER_TEMP/a.log"
           # Probe 2: Homebrew's upstream LLVM clang
           p=
           for f in llvm llvm@20 llvm@19 llvm@18; do
@@ -656,11 +658,11 @@ jobs:
           "$p/bin/clang" --version | head -n 1
           "$p/bin/clang" -fsanitize=address -g -o "$RUNNER_TEMP/b" "$RUNNER_TEMP/leak.c"
           "$RUNNER_TEMP/b" > "$RUNNER_TEMP/b.log" 2>&1; echo "PROBE brew-llvm rc=$?"
-          grep -E "LeakSanitizer|not supported|SUMMARY" "$RUNNER_TEMP/b.log" || true
+          head -n 25 "$RUNNER_TEMP/b.log"
           # Probe 3: Apple's leaks tool on a build without sanitizers
           clang -g -o "$RUNNER_TEMP/c" "$RUNNER_TEMP/leak.c"
           MallocStackLogging=1 leaks --atExit -- "$RUNNER_TEMP/c" > "$RUNNER_TEMP/c.log" 2>&1; echo "PROBE leaks-tool rc=$?"
-          grep -E "leaks for|leak(s)? for [0-9]+ total" "$RUNNER_TEMP/c.log" | head -n 3 || true
+          grep -E "leak|Process" "$RUNNER_TEMP/c.log" | head -n 25
           echo "probe branch: stop here"; exit 1
 
       # -deploy exports the conan package and lays it out under prebuilt/<mode>, so what ends up published
