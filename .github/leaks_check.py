@@ -26,6 +26,8 @@ import os
 import re
 import subprocess
 import time
+import signal
+import tempfile
 import sys
 
 IGNORED = "hlsl::DxcCreateBlob"
@@ -62,6 +64,27 @@ def analyse(text):
 
 	return m.group(0), kept, ignored
 
+def ps_table():
+	return subprocess.run(["ps", "-axo", "pid,ppid,stat,etime,command"], capture_output=True, text=True).stdout
+
+def release(text):
+
+	# leaks can leave the inspected process stopped after its report; let it finish exiting.
+
+	for pid in sorted({int(x) for x in re.findall(r"^Process (\d+): ", text, re.M)}):
+
+		before = subprocess.run(["ps", "-o", "stat=", "-p", str(pid)], capture_output=True, text=True).stdout.strip()
+
+		for sig in (signal.SIGCONT, signal.SIGKILL):
+			try:
+				os.kill(pid, sig)
+			except OSError:
+				pass
+
+		time.sleep(0.5)
+		after = subprocess.run(["ps", "-o", "stat=", "-p", str(pid)], capture_output=True, text=True).stdout.strip()
+		print(f"released {pid}: state before '{before}', after '{after or 'gone'}'", flush=True)
+
 def main():
 
 	with open(sys.argv[1]) as f:
@@ -94,50 +117,28 @@ def main():
 		print(f"start {t['name']} at {time.strftime('%H:%M:%S')}", flush=True)
 		t0 = time.time()
 
-		p = subprocess.Popen(
-			["leaks", "--atExit", "--"] + t["command"], cwd=cwd, env=env,
-			stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace"
-		)
+		# Output goes to a file: the target inherits it, and a pipe stays open while the target is stopped.
 
-		try:
-			text, _ = p.communicate(timeout=60)
-			rc = p.returncode
+		with tempfile.TemporaryFile(mode="w+", errors="replace") as out:
 
-		except subprocess.TimeoutExpired:
-
-			rc = "timeout"
-			probe = os.path.join(os.environ.get("RUNNER_TEMP", "/tmp"), "leaks_probe")
-			os.makedirs(probe, exist_ok=True)
-			stacks, ps, kids = "", "", []
+			p = subprocess.Popen(
+				["leaks", "--atExit", "--"] + t["command"], cwd=cwd, env=env, stdout=out, stderr=subprocess.STDOUT
+			)
 
 			try:
-				kids = subprocess.run(["pgrep", "-P", str(p.pid)], capture_output=True, text=True, timeout=20).stdout.split()
-				ps = subprocess.run(["ps", "-axo", "pid,ppid,stat,etime,command"], capture_output=True, text=True,
-					timeout=20).stdout
-			except Exception as ex:
-				ps += f"ps failed: {ex!r}\n"
+				rc = p.wait(timeout=300)
+			except subprocess.TimeoutExpired:
+				rc = "timeout"
+				p.kill()
+				p.wait()
 
-			for pid in [str(p.pid)] + kids:
-				out = os.path.join(probe, f"sample_{t['name']}_{pid}.txt")
-				try:
-					subprocess.run(["sudo", "-n", "sample", pid, "2", "-file", out], capture_output=True, timeout=45)
-					stacks += f"--- sample {pid}\n" + open(out, errors="replace").read()[:6000] + "\n"
-				except Exception as ex:
-					stacks += f"--- sample {pid}: {ex!r}\n"
+			out.seek(0)
+			text = out.read()
 
-			print(f"timeout in {t['name']}: leaks pid {p.pid}, children {kids}", flush=True)
-			print(ps, flush=True)
-			print(stacks, flush=True)
+		release(text)
 
-			for pid in kids:
-				subprocess.run(["sudo", "-n", "kill", "-9", pid], capture_output=True)
-
-			p.kill()
-			try:
-				text, _ = p.communicate(timeout=30)
-			except Exception as ex:
-				text = f"leaks did not exit after SIGKILL: {ex!r}"
-			hangs.append((t["name"], ps, stacks, text[-3000:]))
+		if rc == "timeout":
+			hangs.append((t["name"], ps_table(), "", text[-3000:]))
 
 		summary, kept, ignored = analyse(text)
 
