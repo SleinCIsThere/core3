@@ -720,9 +720,9 @@ jobs:
             'int main() { for(int i = 0; i < 16; ++i) kept = malloc(64); kept = 0; return 0; }' > "$RUNNER_TEMP/leak.c"
           clang -g -o "$RUNNER_TEMP/leak" "$RUNNER_TEMP/leak.c"
           rc=0
-          date
+          t0=$SECONDS
           MallocStackLogging=1 leaks --atExit -- "$RUNNER_TEMP/leak" > "$RUNNER_TEMP/leak.log" 2>&1 || rc=$?
-          date
+          echo "::notice::self-test leaks rc $rc in $((SECONDS - t0)) s on $(sw_vers -productVersion) $(uname -m)"
           if [ "$rc" = 0 ] || ! grep -Eq "leaks? for" "$RUNNER_TEMP/leak.log" ||
             grep -Eq ": 0 leaks for" "$RUNNER_TEMP/leak.log"; then
             cat "$RUNNER_TEMP/leak.log"

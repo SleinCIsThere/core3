@@ -71,7 +71,7 @@ def main():
 		print("::error::the ctest listing has no tests")
 		sys.exit(1)
 
-	failed = []
+	failed, lines, hangs = [], [], []
 
 	for t in tests:
 
@@ -94,15 +94,34 @@ def main():
 		print(f"start {t['name']} at {time.strftime('%H:%M:%S')}", flush=True)
 		t0 = time.time()
 
-		try:
-			r = subprocess.run(
-				["leaks", "--atExit", "--"] + t["command"], cwd=cwd, env=env,
-				capture_output=True, text=True, errors="replace", timeout=120
-			)
-			rc, text = r.returncode, r.stdout + r.stderr
+		p = subprocess.Popen(
+			["leaks", "--atExit", "--"] + t["command"], cwd=cwd, env=env,
+			stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace"
+		)
 
-		except subprocess.TimeoutExpired as e:
-			rc, text = "timeout", str(e.stdout) + str(e.stderr)
+		try:
+			text, _ = p.communicate(timeout=60)
+			rc = p.returncode
+
+		except subprocess.TimeoutExpired:
+
+			rc = "timeout"
+			kids = subprocess.run(["pgrep", "-P", str(p.pid)], capture_output=True, text=True).stdout.split()
+			ps = subprocess.run(["ps", "-o", "pid,ppid,stat,etime,command", "-g", str(os.getpgid(p.pid))],
+				capture_output=True, text=True).stdout
+			stacks = ""
+
+			for pid in [str(p.pid)] + kids:
+				out = f"{os.environ.get('RUNNER_TEMP', '/tmp')}/sample_{pid}.txt"
+				subprocess.run(["sudo", "-n", "sample", pid, "2", "-file", out], capture_output=True, timeout=60)
+				try:
+					stacks += f"--- sample {pid}\n" + open(out, errors="replace").read()[:6000] + "\n"
+				except OSError:
+					stacks += f"--- sample {pid}: none\n"
+
+			p.kill()
+			text, _ = p.communicate()
+			hangs.append((t["name"], ps, stacks, text[-3000:]))
 
 		summary, kept, ignored = analyse(text)
 
@@ -110,10 +129,25 @@ def main():
 
 		ok = summary is not None and not kept and (rc == 0 or (rc == 1 and ignored > 0))
 
-		print(
+		line = (
 			f"{'ok  ' if ok else 'FAIL'} {t['name']}: rc {rc}, {summary or 'no leaks summary'}"
-			f" ({ignored} DXC blob instances ignored) in {time.time() - t0:.1f} s", flush=True
+			f" ({ignored} DXC blob instances ignored) in {time.time() - t0:.1f} s"
 		)
+		print(line, flush=True)
+		lines.append(line)
+
+		if len(lines) % 4 == 0:
+			print("::notice::" + " | ".join(lines[-4:]), flush=True)
+
+		with open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a") as f:
+			f.write(line + "\n\n")
+
+		if len(hangs) == 1 and rc == "timeout":
+			name, ps, stacks, tail = hangs[0]
+			with open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a") as f:
+				f.write(f"First hang: {name}\n\n```\n{ps}\n{tail}\n{stacks}\n```\n\n")
+			print("::warning::first hang " + name + " ps: " + ps.replace("\n", " / ")[:1500], flush=True)
+			print("::warning::first hang output tail: " + tail.replace("\n", " / ")[-1500:], flush=True)
 
 		if not ok:
 			failed.append(t["name"])
@@ -121,6 +155,9 @@ def main():
 			print(text)
 			print("::endgroup::")
 			print(f"::error::{t['name']} leaks memory ({len(kept)} stack groups besides the ignored one)")
+
+	if len(lines) % 4:
+		print("::notice::" + " | ".join(lines[-(len(lines) % 4):]), flush=True)
 
 	if failed:
 		print("Leaking tests: " + ", ".join(failed))
