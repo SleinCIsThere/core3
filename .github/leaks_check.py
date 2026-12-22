@@ -25,6 +25,7 @@ import json
 import os
 import re
 import subprocess
+import time
 import sys
 
 IGNORED = "hlsl::DxcCreateBlob"
@@ -90,10 +91,13 @@ def main():
 					k, _, v = kv.partition("=")
 					env[k] = v
 
+		print(f"start {t['name']} at {time.strftime('%H:%M:%S')}", flush=True)
+		t0 = time.time()
+
 		try:
 			r = subprocess.run(
 				["leaks", "--atExit", "--"] + t["command"], cwd=cwd, env=env,
-				capture_output=True, text=True, errors="replace", timeout=1500
+				capture_output=True, text=True, errors="replace", timeout=120
 			)
 			rc, text = r.returncode, r.stdout + r.stderr
 
@@ -108,7 +112,7 @@ def main():
 
 		print(
 			f"{'ok  ' if ok else 'FAIL'} {t['name']}: rc {rc}, {summary or 'no leaks summary'}"
-			f" ({ignored} DXC blob instances ignored)", flush=True
+			f" ({ignored} DXC blob instances ignored) in {time.time() - t0:.1f} s", flush=True
 		)
 
 		if not ok:
