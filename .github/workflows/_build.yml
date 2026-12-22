@@ -674,6 +674,48 @@ jobs:
         if: inputs.os != 'android' && inputs.os != 'web'
         run: ${{ inputs.python_cmd }} build.py -mode Debug -tests True -ctest True ${{ inputs.build_flags }} ${{ inputs.upload_prebuilts && '-deploy prebuilt' || '' }}
 
+      # Measurement only: each test under Apple's leaks tool, reports kept as an artifact.
+      - name: Leaks report per test
+        if: inputs.os == 'macos' && !inputs.sanitizers
+        shell: bash
+        run: |
+          set +e
+          mkdir -p "$RUNNER_TEMP/leaks"
+          ctest --test-dir build/Debug/*/*/build/Debug --show-only=json-v1 > "$RUNNER_TEMP/tests.json" 2>/dev/null \
+            || ctest --test-dir "$(dirname "$(find build -name CTestTestfile.cmake -path '*Debug*' | head -n 1)")" --show-only=json-v1 > "$RUNNER_TEMP/tests.json"
+          cat > "$RUNNER_TEMP/leaks.py" <<'PY'
+          import json, os, subprocess, sys
+          out = sys.argv[2]
+          for t in json.load(open(sys.argv[1]))["tests"]:
+              env = dict(os.environ, MallocStackLogging="1")
+              cwd = None
+              for p in t.get("properties", []):
+                  if p["name"] == "WORKING_DIRECTORY": cwd = p["value"]
+                  if p["name"] == "ENVIRONMENT":
+                      for kv in p["value"]:
+                          k, _, v = kv.partition("="); env[k] = v
+              print("=== TEST", t["name"], flush=True)
+              try:
+                  r = subprocess.run(["leaks", "--atExit", "--"] + t["command"], cwd=cwd, env=env, capture_output=True, text=True, timeout=1500)
+                  rc, text = r.returncode, r.stdout + r.stderr
+              except subprocess.TimeoutExpired as e:
+                  rc, text = "timeout", str(e.stdout) + str(e.stderr)
+              open(os.path.join(out, t["name"].replace("/", "_") + ".txt"), "w").write(text)
+              print("RC", t["name"], rc, flush=True)
+              print(text, flush=True)
+          PY
+          ${{ inputs.python_cmd }} "$RUNNER_TEMP/leaks.py" "$RUNNER_TEMP/tests.json" "$RUNNER_TEMP/leaks"
+          exit 1
+
+      - name: Upload leaks reports
+        if: always() && inputs.os == 'macos' && !inputs.sanitizers
+        uses: actions/upload-artifact@v4
+        with:
+          name: leaks-reports
+          path: ${{ runner.temp }}/leaks
+          if-no-files-found: warn
+          retention-days: 7
+
       - name: Build Release
         if: inputs.os != 'android' && inputs.os != 'web'
         run: ${{ inputs.python_cmd }} build.py -mode Release -tests True -ctest True ${{ inputs.build_flags }} ${{ inputs.upload_prebuilts && '-deploy prebuilt' || '' }}
