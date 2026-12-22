@@ -670,12 +670,14 @@ jobs:
         continue-on-error: true
         shell: bash
         run: |
-          leaks --help 2>&1 | head -120
-          man leaks 2>/dev/null | col -b | grep -n -i -B2 -A6 'exclude' | head -80
           t=$(find build -name OxC3_package_test -type f | head -n 1); echo "test: $t"
           mkdir -p "$RUNNER_TEMP/p" && cd "$RUNNER_TEMP/p"
-          MallocStackLogging=1 leaks --atExit -exclude hlsl::DxcCreateBlob -- "$GITHUB_WORKSPACE/$t" > out.txt 2>&1; echo "rc $?"
-          grep -E "leaks? for|STACK OF" out.txt | head -20
+          for sym in hlsl::DxcCreateBlob DxcCreateBlob hlsl::DxcCreateBlobOnHeapCopy "DxcOutputObject::DataOutput" nosuchsymbol; do
+            rc=0; MallocStackLogging=1 leaks --atExit --exclude "$sym" -- "$GITHUB_WORKSPACE/$t" > out.txt 2>&1 || rc=$?
+            echo "== exclude $sym: rc $rc"; grep -E "leaks? for|STACK OF" out.txt | head -4
+          done
+          rc=0; MallocStackLogging=1 leaks --atExit -e hlsl::DxcCreateBlob -e nosuch -- "$GITHUB_WORKSPACE/$t" > out.txt 2>&1 || rc=$?
+          echo "== two -e: rc $rc"; grep -E "leaks? for|STACK OF" out.txt | head -4
 
       - name: Check for leaks with Apple's leaks tool
         if: inputs.os == 'macos' && !inputs.sanitizers
